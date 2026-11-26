@@ -10,10 +10,10 @@
   }
 
   // The map is an original Whitechapel-inspired layout, not a scan of the game board.
-  var buildingKeys = ['1,-3', '0,1', '2,1', '-1,3', '1,2', '2,2'];
+  var buildingKeys = ['1,-3', '0,1', '2,1', '-1,3', '1,2', '1,0'];
   var exitKeys = ['-3,0', '3,0', '0,-3', '0,3'];
-  var lampKeys = ['-1,0', '2,-1', '-3,1', '3,-1', '-3,-2', '-1,-3'];
-  var darkLampKeys = ['-2,-2', '-1,1'];
+  var lampKeys = ['-1,0', '2,-1', '-3,1', '3,-1', '-2,3', '3,-3'];
+  var darkLampKeys = ['0,-2', '-1,1'];
   var holeKeys = ['-2,1', '1,1'];
   var blockedExitKeys = ['0,-3', '0,3'];
   cells.forEach(function (c, i) {
