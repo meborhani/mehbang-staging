@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#10151a">
+  <title>مستر جک لندن | مهبانگ گیم</title>
+  <link rel="preload" href="../hell-escape/assets/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="board.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" class="app" data-phase="setup">
+    <section id="setup" class="setup-screen">
+      <header class="setup-head"><button class="round-button" data-back aria-label="بازگشت">←</button><span class="brand-mark">مهبانگ گیم</span><button class="round-button" data-help aria-label="آموزش">؟</button></header>
+      <div class="setup-art" aria-hidden="true"><div class="moon"></div><div class="tower">⌂</div><div class="setup-smoke"></div></div>
+      <section class="setup-copy"><p class="eyebrow">لندن · وایت‌چپل · ۱۸۸۸</p><h1>مستر جک</h1><p>در مهِ شب، یکی از هشت مظنون هویت جک را پنهان کرده است.</p></section>
+      <section class="setup-card">
+        <h2>ورود به بازی</h2>
+        <div class="mode-grid"><button class="mode-choice selected" data-mode="cpu"><b>بازی با رایانه</b><small>یک‌نفره · انتخاب نقش</small></button><button class="mode-choice" data-mode="local"><b>دونفرهٔ محلی</b><small>دو بازیکن · یک دستگاه</small></button></div>
+        <div class="role-picker"><span>نقش تو در برابر رایانه</span><div><button class="role-choice selected" data-role="detective">کارآگاه</button><button class="role-choice" data-role="jack">مستر جک</button></div></div>
+        <button class="primary-button" data-start>شروع بازی</button>
+        <button class="secondary-button" data-start-tutorial>آموزش تعاملی بازی</button>
+        <button class="secondary-button" data-resume hidden>ادامهٔ بازی ذخیره‌شده</button>
+        <button class="text-button" data-help>خواندن قوانین کامل</button>
+      </section>
+      <p class="setup-note">نسخهٔ اولیه · رایانه یا دونفره روی یک دستگاه · حداکثر ۸ دور</p>
+    </section>
+
+    <section id="game" class="game-screen" hidden>
+      <header class="topbar">
+        <button class="round-button" data-back aria-label="بازگشت به هاب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.8 4.8 7.6 12l7.2 7.2M8 12h11"/></svg></button>
+        <div class="top-title"><strong>مستر جک</strong><small id="roleLabel">کارآگاه</small></div>
+        <div class="round-counter"><small>دور</small><b id="roundLabel">۱ / ۸</b></div>
+        <button class="round-button" data-help aria-label="آموزش">؟</button>
+      </header>
+      <section class="turn-strip"><span id="turnActor">نوبت کارآگاه</span><span class="witness-pill" id="witnessPill">شاهدان: جک دیده شد</span></section>
+      <div class="game-message" id="gameMessage" role="status" aria-live="polite"></div>
+
+      <section class="board-wrap" aria-label="نقشهٔ وایت‌چپل">
+        <div class="board-heading"><span>وایت‌چپل</span><span id="nightStatus">شبِ مه‌آلود</span></div>
+        <svg id="cityBoard" viewBox="0 0 500 500" role="img" aria-label="نقشهٔ شش‌ضلعی شهر وایت‌چپل">
+          <defs><radialGradient id="mist"><stop offset="0" stop-color="#29353b"/><stop offset="1" stop-color="#11171b"/></radialGradient><filter id="goldGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <rect x="0" y="0" width="500" height="500" rx="25" fill="url(#mist)"/>
+          <g id="mapDecor"></g><g id="mapCells"></g><g id="mapObjects"></g><g id="mapCharacters"></g><g id="mapHints"></g>
+        </svg>
+        <div class="board-legend"><span><i class="legend-lit"></i>خانهٔ روشن</span><span><i class="legend-dark"></i>سایه</span><span><i class="legend-building"></i>ساختمان</span></div>
+      </section>
+
+      <section class="suspect-panel"><div class="section-label"><strong>مظنون‌ها</strong><small id="suspectCount">۸ نفر باقی‌مانده</small></div><div id="suspectList" class="suspect-list"></div></section>
+      <section class="action-panel">
+        <div class="section-label"><strong id="actionTitle">چهار شخصیت این دور</strong><small id="actionHint">برای انتخاب، کارت را لمس کن</small></div>
+        <div id="characterCards" class="character-cards"></div>
+        <div class="ability-tools" id="abilityTools" hidden></div>
+        <div class="action-buttons"><button id="escapeButton" class="gold-button" data-escape hidden>فرار از شهر</button><button id="nextRoundButton" class="gold-button" data-next-round hidden>شروع دور بعد</button><button id="accuseButton" class="danger-button" data-accuse hidden>اتهام به مظنون انتخاب‌شده</button></div>
+      </section>
+    </section>
+
+    <dialog id="helpDialog" class="modal help-modal">
+      <button class="modal-close" data-close aria-label="بستن">×</button>
+      <p class="eyebrow">راهنمای کامل · نسخهٔ پایهٔ لندن</p><h2>چطور مستر جک بازی کنیم؟</h2>
+      <nav class="help-tabs"><button class="active" data-help-tab="guide">قوانین</button><button data-help-tab="people">۸ شخصیت</button><button data-help-tab="tutorial">آموزش تعاملی</button></nav>
+      <div id="helpGuide" class="help-content">
+        <article><h3>۱. هدف و نقش‌ها</h3><p>یک نفر کارآگاه است و دیگری مستر جک. جک مخفیانه هویت یکی از هشت شخصیت را برمی‌گزیند. کارآگاه باید هویت او را پیدا کند و دستگیرش کند؛ جک باید از شهر بگریزد یا تا پایان دور هشتم دستگیر نشود.</p></article>
+        <article><h3>۲. شروع بازی</h3><p>همهٔ هشت شخصیت روی نقشه قرار می‌گیرند. چراغ‌ها، دو دریچهٔ فاضلاب و دو حصار پلیس در محل‌های مشخص نشان داده می‌شوند. چهار شخصیت در نور و چهار شخصیت در تاریکی‌اند. جک یک کارت هویت مخفی می‌گیرد؛ کارآگاه آن را نمی‌بیند.</p></article>
+        <article><h3>۳. ترتیب هر دور</h3><p>بازی حداکثر هشت دور دارد. در هر دور چهار کارت شخصیت رو می‌شود و هر کارت فقط یک‌بار فعال می‌شود. دورهای فرد: کارآگاه یک شخصیت، جک دو شخصیت، سپس کارآگاه شخصیت آخر را بازی می‌کند. دورهای زوج برعکس آغاز می‌شوند: جک یک شخصیت، کارآگاه دو شخصیت و جک شخصیت آخر را بازی می‌کند.</p><p>وقتی کارت شخصیتی را انتخاب کردی، همان مهره را یک تا سه خانه حرکت بده؛ خانم استلسی تا چهار خانه حرکت می‌کند. عبور از خانهٔ اشغال‌شده مجاز است، اما پایان حرکت روی شخصیت دیگر مجاز نیست؛ مگر کارآگاه در همان حرکت جک را دستگیر کند.</p></article>
+        <article><h3>۴. نور، سایه و فراخوان شاهدان</h3><p>خانه‌های خیابان کنار چراغ روشن، روشن محسوب می‌شوند. چراغ‌قوهٔ واتسون نیز یک خط مستقیم را تا برخورد با مانع روشن می‌کند. دو شخصیت در خانه‌های مجاور همدیگر را می‌بینند، حتی اگر اطراف تاریک باشد. جک پس از چهار حرکت اعلام می‌کند دیده شده یا نه.</p><p>اگر جک دیده شده باشد، همهٔ شخصیت‌های دیده‌نشده بی‌گناه‌اند. اگر جک دیده نشده باشد، شخصیت‌های دیده‌شده بی‌گناه‌اند. کارآگاه مهره‌های بی‌گناه را برمی‌گرداند و مظنون‌ها را محدود می‌کند. در پایان هر یک از چهار دور اول، یکی از چراغ‌های شماره‌دار خاموش می‌شود.</p></article>
+        <article><h3>۵. حرکت در نقشه</h3><p>خانه‌های خیابان خاکستری قابل توقف‌اند؛ ساختمان‌ها مانع‌اند و فقط خانم استلسی می‌تواند از آن‌ها عبور کند، ولی او هم باید روی خیابان بایستد. حرکت با دریچهٔ باز یک گام حساب می‌شود و شخصیت را به دریچهٔ باز دیگر می‌برد. دریچهٔ پوشیده راه ورود یا خروج را می‌بندد. حصار پلیس یکی از چهار خروجی شهر را مسدود می‌کند.</p></article>
+        <article><h3>۶. پایان بازی</h3><p>جک فقط وقتی کارت شاهدان «دیده نشده» است می‌تواند از یک خروجیِ باز و بدون حصار خارج شود. اگر کارآگاه با حرکت یک شخصیت روی خانهٔ جک برسد، او را دستگیر می‌کند. اتهام اشتباه فوراً برد را به جک می‌دهد. اگر جک تا پایان دور هشتم دستگیر نشود، جک برنده است.</p></article>
+        <article><h3>۷. نکتهٔ بازی دونفرهٔ محلی</h3><p>هنگام واگذاری گوشی، اطلاعات هویت مخفی را نشان نده. کارآگاه فقط پاسخ شاهدان و مهره‌های بی‌گناه را می‌بیند. کارت هویت جک تا پایان بازی محرمانه می‌ماند.</p></article>
+      </div>
+      <div id="helpPeople" class="help-content" hidden></div>
+      <div id="helpTutorial" class="help-content" hidden><div id="tutorialCard" class="tutorial-card"></div><div class="tutorial-progress"><span id="tutorialProgress"></span></div><div class="tutorial-controls"><button class="secondary-button" data-tutorial-prev>قبلی</button><button class="primary-button" data-tutorial-next>ادامه</button></div></div>
+    </dialog>
+
+    <dialog id="privateDialog" class="modal private-modal"><p class="eyebrow">اطلاعات محرمانه</p><h2 id="privateTitle">نوبت بازیکن بعدی</h2><p id="privateText"></p><div id="privateCard"></div><button class="primary-button" data-private-continue>ادامه</button></dialog>
+    <dialog id="resultDialog" class="modal result-modal"><p class="eyebrow">پایان بازی</p><h2 id="resultTitle"></h2><p id="resultText"></p><button class="primary-button" data-new-game>بازی دوباره</button><button class="secondary-button" data-back>بازگشت به هاب</button></dialog>
+  </main>
+</body>
+</html>
