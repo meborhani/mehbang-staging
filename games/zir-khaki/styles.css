@@ -28,3 +28,79 @@
 .mini-card .mini-name{top:12%;left:10%;right:28%;}
 .ring-detail{min-height:100px}.ring-detail small{color:#dac99f;font-size:10px}
 @media(max-width:650px){.player-card{min-height:78px;grid-template-columns:minmax(0,1fr)}.player-card .avatar{position:absolute;right:5px;top:5px;width:28px;height:28px}.player-card .player-meta{padding-left:34px;padding-right:34px}.player-vault-preview{gap:2px}.vault-thumb{width:17px;height:24px;flex-basis:17px}.player-ring{font-size:7px}.player-ring img{width:14px;height:18px}.player-card.has-ring{padding-left:5px;padding-right:5px}.public-vault-group .mini-card{width:50px}.decision-vault-row .mini-card{width:39px}.choice-effect{font-size:8px}.mini-card .mini-name{top:12%;font-size:6px}}
+
+/* Mobile layout: fit the full game surface into the visible phone viewport. */
+@media(max-width:650px){
+  html,body{width:100%;height:100%;min-height:0;overflow:hidden}
+  body{background:#101a2b}
+  body:before{inset:0;background-image:url('design/gameplay-background.webp');background-position:center center;background-size:auto 100%;background-repeat:no-repeat;filter:brightness(.9) saturate(1.12)}
+  body:after{background:linear-gradient(180deg,#07122530,#07122558 55%,#07122582)}
+  .app{width:100%;height:100dvh;min-height:0;overflow:hidden;gap:5px;padding:calc(env(safe-area-inset-top) + 4px) 7px calc(env(safe-area-inset-bottom) + 5px)}
+  .topbar{position:relative;z-index:3;flex:0 0 48px;min-height:48px;display:flex;justify-content:space-between;gap:5px}
+  .topbar>.icon-btn{flex:0 0 35px}
+  .top-actions{margin-left:auto;gap:4px;z-index:2}
+  .title-plaque{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;width:min(44vw,185px);height:auto;aspect-ratio:530/160;min-width:0;max-width:185px}
+  .title-plaque>img{object-fit:contain}
+  .title-plaque small{bottom:5%;font-size:6px}
+  .timer{gap:2px;padding:2px 4px;font-size:7px;border-radius:12px;box-shadow:inset 0 0 0 1px #42301e}
+  .timer>span{font-size:8px}
+  .players{flex:0 0 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .player-card{min-height:65px;height:65px;padding:4px 5px;gap:3px;border-radius:9px}
+  .player-card .player-meta{padding-left:31px;padding-right:31px}
+  .player-card .avatar{top:4px;right:4px;width:25px;height:25px;font-size:13px}
+  .player-name{font-size:9px}.player-stats{margin-top:0;font-size:7px}.player-score{font-size:10px}.player-state{font-size:6px;padding:0 3px}
+  .player-ring{right:3px;bottom:3px;font-size:6px;padding:1px 3px}.player-ring img{width:12px;height:15px}
+  .player-vault-preview{gap:2px;padding-top:1px}.vault-thumb{width:14px;height:19px;flex-basis:14px}.vault-thumb b{font-size:6px;line-height:8px}
+  .player-vault-empty{font-size:6px}
+  .table{flex:1 1 0;min-height:0;height:0;padding:6px 6px 5px;border-radius:14px;background:linear-gradient(145deg,#111e34bd,#171b2ba8 60%,#0c1728c2);box-shadow:0 3px 0 #56381d,0 5px 14px #0009,inset 0 0 0 2px #5b4023,inset 0 0 20px #020610}
+  .table:before{inset:4px}
+  .table-head{flex:0 0 26px;padding:0 2px 4px;font-size:7px;gap:4px}
+  .round-badge,.deck-count{padding:2px 4px;font-size:7px}
+  .turn-label{font-size:7px;line-height:1.2}
+  .decks{flex:0 0 130px;min-height:0;grid-template-columns:1fr .76fr 1fr;gap:4px;width:100%;margin:5px auto 3px}
+  .deck-card{width:clamp(64px,20vw,78px);height:auto;aspect-ratio:260/290;border-radius:7px;border-width:1px;box-shadow:0 3px 0 #67482a,0 5px 10px #0008,inset 0 0 0 1px #c49a52}
+  .deck-card img{width:100%;height:100%;object-fit:contain;border-radius:6px}
+  .deck-card>b{top:5%;right:5%;width:19%;font-size:8px}
+  .drawn-caption{font-size:6px}.last-draw{width:clamp(58px,17vw,69px);height:106px;aspect-ratio:auto;border-radius:6px}.last-draw.empty{font-size:8px;padding:5px}
+  .revealed-area,.vault-area{flex:1 1 0;min-height:0;margin-top:3px;padding:5px 5px 3px;border-radius:9px;background:linear-gradient(130deg,#101b30d9,#1b1922d9);box-shadow:inset 0 0 0 1px #fff2}
+  .section-title{flex:0 0 auto;font-size:8px}.section-title small{font-size:6px}
+  .card-row{flex:1 1 auto;min-height:0;gap:3px;padding:3px 1px 2px;align-items:center}
+  .revealed-row{min-height:0}.vault-row{min-height:0}
+  .mini-card{width:clamp(38px,10vw,48px);border-radius:4px}.mini-card .mini-name{top:12%;font-size:5px}.mini-card .value{font-size:6px}
+  .vault-entry{padding-bottom:10px}.vault-entry .vault-count{font-size:7px;line-height:11px;min-width:16px}
+  .vault-total{flex:0 0 auto;padding:3px 2px 0;font-size:7px}.vault-total b{font-size:9px;min-width:25px;padding:1px 5px}
+  .table-footer{flex:0 0 auto;font-size:6px;padding:3px 2px 0;gap:4px}.table-footer span:first-child{line-height:1.25}
+  .controls{flex:0 0 45px;gap:5px}.main-action{min-height:45px;padding:3px 5px;border-radius:9px;column-gap:3px}.main-action span:nth-child(2){font-size:11px}.main-action small{font-size:6px}.action-icon{font-size:15px}
+  .footer-actions{flex:0 0 28px;grid-template-columns:auto auto 1fr;gap:4px;padding:0;overflow:hidden}.utility-btn{padding:4px 6px;font-size:7px;border-radius:8px}.utility-btn span{font-size:10px}.turn-hint{grid-column:auto;text-align:left;font-size:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:380px){
+  .topbar{flex-basis:44px;min-height:44px}.title-plaque{width:min(42vw,165px)}
+  .players{gap:3px}.player-card{height:61px;min-height:61px}
+  .decks{flex-basis:116px}.last-draw{height:94px}.deck-card{width:clamp(58px,19vw,70px)}
+  .controls{flex-basis:42px}.main-action{min-height:42px}.utility-btn{font-size:6px;padding-inline:5px}
+}
+
+@media(max-width:650px){
+  body{background:#14243b}
+  body:before{background-position:center top;background-size:auto 190px;background-repeat:repeat-y;filter:brightness(1.08) saturate(1.18)}
+  body:after{background:linear-gradient(180deg,#07122518,#07122536 52%,#0712255c)}
+  .title-plaque{width:clamp(128px,35vw,154px)}
+  .title-plaque small{font-size:6px}
+  .timer{font-size:6px;padding:2px 3px}.timer>span{font-size:7px}
+  .player-card{height:68px;min-height:68px}
+  .player-name{font-size:9px}.player-stats{font-size:8px}.player-score{font-size:10px}.player-state{font-size:7px}
+  .decks{flex-basis:132px}
+  .deck-card{width:clamp(65px,21vw,82px)}
+  .drawn-caption{font-size:7px}
+  .section-title{font-size:9px}.section-title small{font-size:7px}
+  .table-head{font-size:8px}.round-badge,.deck-count{font-size:8px}
+  .revealed-area,.vault-area{background:linear-gradient(130deg,#101b30b8,#1b1922b8)}
+  .table{background:linear-gradient(145deg,#142544a3,#211d28a3 60%,#10213aa8)}
+  .table-footer{font-size:7px}
+}
+@media(max-width:380px){
+  .title-plaque{width:clamp(124px,35vw,142px)}
+  .player-card{height:64px;min-height:64px}
+  .decks{flex-basis:120px}
+  .deck-card{width:clamp(60px,20vw,75px)}
+}
