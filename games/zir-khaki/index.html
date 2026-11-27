@@ -5,16 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#121525">
   <title>زیرخاکی | مهبانگ گیم</title>
-  <link rel="stylesheet" href="styles.css?v=vault-gallery-3">
+  <link rel="stylesheet" href="styles.css?v=ui-round2-1">
 </head>
 <body>
   <main class="app">
     <header class="topbar">
-      <button class="icon-btn" id="backBtn" aria-label="بازگشت به منو"><span class="back-arrow">←</span></button>
+      <div class="topbar-left">
+        <button class="icon-btn" id="backBtn" aria-label="بازگشت به منو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 7-7m-7 7 7 7"/></svg></button>
+        <button class="icon-btn journal-btn" id="journalBtn" aria-label="روند بازی و امتیازها"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16M16 10v10"/></svg></button>
+      </div>
       <div class="title-plaque"><img src="assets/title-plaque.webp" alt="زیرخاکی"><small id="modeLabel">جویندگان گنج</small></div>
       <div class="top-actions">
         <div class="timer" aria-label="زمان بازی"><span>◷</span><b id="timer">۰۰:۰۰</b></div>
-        <button class="icon-btn help-btn" id="helpBtn" aria-label="آموزش بازی">؟</button>
+        <button class="icon-btn help-btn" id="helpBtn" aria-label="آموزش بازی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9a3 3 0 1 1 5.1 2.1c-1.5 1.2-2.3 1.8-2.3 3.4M12 18h.01"/></svg></button>
       </div>
     </header>
 
@@ -57,14 +60,10 @@
       <button class="main-action collect" id="collectBtn" disabled><span class="action-icon">◆</span><span>جمع‌آوری گنج</span><small>پایان نوبت</small></button>
       <button class="main-action draw" id="drawBtn"><span class="action-icon">✦</span><span>کارت بعدی</span><small>ادامهٔ جست‌وجو</small></button>
     </nav>
-    <footer class="footer-actions">
-      <button class="utility-btn" id="historyBtn"><span>▤</span> سابقهٔ بازی</button>
-      <button class="utility-btn" id="scoresBtn"><span>♜</span> امتیازات</button>
-      <span class="turn-hint" id="statusHint">کارت‌های رو شدهٔ این نوبت برای همه قابل دیدن است.</span>
-    </footer>
+
   </main>
 
   <dialog id="modal" class="modal"><div class="modal-frame"><button class="close-btn" id="closeModal" aria-label="بستن">×</button><h2 id="modalTitle">آموزش</h2><div id="modalBody" class="modal-body"></div></div></dialog>
-  <script src="app.js?v=vault-gallery-3"></script>
+  <script src="app.js?v=ui-round2-1"></script>
 </body>
 </html>

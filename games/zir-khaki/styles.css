@@ -138,3 +138,83 @@
 .mini-card .mini-name{top:12%;left:17%;right:25%;height:8%;}
 @media(max-width:650px){.mini-card .mini-name{top:12%;left:17%;right:25%;height:8%;}}
 @media(max-width:650px){.public-vault-top .mini-name{font-size:7px;text-shadow:0 1px #fff9}}
+
+/* Round two: align shared controls, player previews, journal, and card-title cartouches. */
+.topbar{position:relative;display:flex;align-items:center;justify-content:space-between;direction:ltr;min-height:55px;gap:8px}
+.topbar-left,.top-actions{display:flex;align-items:center;gap:7px;direction:ltr;z-index:2}
+.topbar-left{flex:0 0 auto}.top-actions{flex:0 0 auto}
+.icon-btn{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;line-height:1}
+.icon-btn svg{display:block;width:22px;height:22px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#backBtn svg{width:24px;height:24px;stroke-width:2.5}
+#helpBtn svg{width:23px;height:23px;stroke-width:2.4}
+.title-plaque{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;width:min(38vw,300px);height:58px;min-width:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.title-plaque>img{display:block;width:100%;height:100%;object-fit:contain}
+.title-plaque small{bottom:5%;font-size:7px}
+.timer{display:flex;flex:0 0 44px;flex-direction:column;align-items:center;justify-content:center;gap:0;width:44px;height:44px;padding:2px;border:2px solid var(--gold2);border-radius:50%;background:radial-gradient(circle at 35% 25%,#73502d,#211a1d 72%);box-shadow:0 0 0 3px #49331d,inset 0 1px 5px #fff4,0 4px 10px #0009;color:#ffe4a5;white-space:nowrap;font-size:12px;line-height:1}
+.timer span{font-size:14px;line-height:14px}.timer b{font-size:7px;font-variant-numeric:tabular-nums;direction:ltr;line-height:10px}
+.players{align-items:stretch}
+.player-card{display:grid;grid-template-columns:35px minmax(0,1fr);grid-template-rows:1fr;align-items:center;column-gap:7px;row-gap:0;min-height:76px;height:76px;padding:5px 7px}
+.player-card .avatar{grid-column:1;grid-row:1;width:34px;height:34px;object-fit:cover;display:block;padding:0;font-size:0}
+.player-card .player-meta{grid-column:2;grid-row:1;display:grid;grid-template-rows:20px minmax(0,1fr);align-self:stretch;min-width:0;padding:0}
+.player-headline{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;line-height:1}
+.player-headline .player-name{flex:1 1 auto;min-width:0;font-size:clamp(8px,1.5vw,11px);text-align:right}
+.player-headline .player-score{flex:0 0 auto;font-size:clamp(10px,1.8vw,13px);line-height:1}
+.player-headline .player-state{flex:0 0 auto;padding:2px 5px;font-size:clamp(6px,1vw,8px)}
+.player-vault-preview{display:flex;grid-column:auto;grid-row:auto;align-self:center;align-items:center;gap:3px;min-width:0;max-width:100%;height:100%;overflow:hidden;padding:1px 0 0}
+.vault-thumb{width:23px;height:32px;flex-basis:23px}
+.vault-thumb b{font-size:7px;line-height:9px}
+.vault-thumb-more{flex:0 0 auto;color:#5c4526;font-size:9px;font-weight:900}
+.player-vault-empty{grid-column:auto;grid-row:auto;align-self:center;text-align:right;font-size:8px}
+.player-ring{top:4px;left:4px;right:auto;bottom:auto;width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;overflow:hidden;z-index:2}
+.player-ring img{width:100%;height:100%;object-fit:cover}.player-ring b{display:none}
+.player-card.has-ring{padding:5px 7px}
+.footer-actions{display:none}
+.journal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 11px}
+.journal-tabs button{min-height:38px;border:1px solid #b98a48;border-radius:10px;background:linear-gradient(145deg,#292332,#151b2b);color:#f3d69a;font:inherit;font-weight:800}
+.journal-tabs button.selected{border-color:#ffe08e;background:linear-gradient(145deg,#765028,#33251f);box-shadow:0 0 12px #ffcf6855}
+.journal-panel{min-height:120px}
+.journal-panel h3:first-child{margin-top:0}
+.journal-panel .score-table{min-width:420px}
+.journal-panel:has(.score-table){overflow-x:auto}
+.decision-vault.decision-revealed{margin-top:9px}
+.decision-revealed .decision-vault-row{min-height:75px;align-items:flex-start}
+.decision-revealed .decision-vault-row .mini-card{width:clamp(48px,12vw,65px)}
+/* The approved card fronts reserve a blank cream ribbon at the top for their name. */
+.mini-card .mini-name{top:8.8%;left:15%;right:23%;height:6.2%;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-size:clamp(6px,1.3vw,9px);line-height:1;text-align:center;font-weight:900}
+.last-draw>.mini-card .mini-name{font-size:clamp(8px,1.6vw,11px)}
+.public-vault-top .mini-name{font-size:clamp(6px,1.15vw,8px)}
+@media(max-width:650px){
+  .topbar{flex:0 0 46px;min-height:46px;gap:4px}
+  .topbar-left,.top-actions{gap:5px}
+  .icon-btn,.timer{flex-basis:38px;width:38px;height:38px}
+  .icon-btn svg{width:20px;height:20px}
+  .timer{font-size:10px}.timer span{font-size:12px;line-height:12px}.timer b{font-size:6px;line-height:9px}
+  .title-plaque{width:min(39vw,185px);height:43px}
+  .title-plaque small{font-size:6px}
+  .players{gap:5px}
+  .player-card{grid-template-columns:29px minmax(0,1fr);column-gap:5px;height:70px;min-height:70px;padding:4px 5px;border-radius:10px}
+  .player-card .avatar{width:28px;height:28px}
+  .player-card .player-meta{grid-template-rows:19px minmax(0,1fr)}
+  .player-headline{gap:3px}
+  .player-headline .player-name{font-size:clamp(7px,2vw,9px)}
+  .player-headline .player-score{font-size:10px}
+  .player-headline .player-state{font-size:6px;padding:2px 4px}
+  .vault-thumb{width:21px;height:29px;flex-basis:21px}
+  .player-ring{top:3px;left:3px;width:15px;height:15px}
+  .player-card.has-ring{padding:4px 5px}
+  .journal-tabs button{min-height:34px;font-size:11px}
+  .journal-panel .score-table{min-width:390px}
+  .mini-card .mini-name{top:8.8%;left:15%;right:23%;height:6.2%;font-size:6px}
+  .last-draw>.mini-card .mini-name{font-size:9px}
+  .public-vault-top .mini-name{font-size:7px}
+  .decision-revealed .decision-vault-row .mini-card{width:47px}
+}
+@media(max-width:360px){
+  .topbar-left,.top-actions{gap:3px}
+  .icon-btn,.timer{flex-basis:35px;width:35px;height:35px}
+  .title-plaque{width:clamp(112px,37vw,132px);height:39px}
+  .player-card{grid-template-columns:25px minmax(0,1fr);column-gap:3px;padding-inline:4px}
+  .player-card .avatar{width:24px;height:24px}
+  .player-headline{gap:2px}.player-headline .player-name{font-size:7px}.player-headline .player-score{font-size:9px}.player-headline .player-state{font-size:5px;padding:2px 3px}
+  .vault-thumb{width:18px;height:25px;flex-basis:18px}
+}

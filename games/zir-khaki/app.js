@@ -24,14 +24,15 @@ const VALUES = [2, 3, 4, 5, 6, 7];
 const $ = (id) => document.getElementById(id);
 const fa = (n) => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const params = new URLSearchParams(location.search);
-const playerName = (params.get('player') || 'شما').slice(0, 24);
+const appProfile = (() => { try { return window.parent !== window && window.parent.__mbProfile ? window.parent.__mbProfile() : null; } catch { return null; } })();
+const playerName = (appProfile?.name && appProfile.name !== 'بازیکن' ? appProfile.name : params.get('player') || 'شما').slice(0, 24);
 const playerCount = Math.max(2, Math.min(4, Number(params.get('players')) || 4));
 const advanced = params.get('rules') === 'advanced';
-const human = { name: playerName, human: true, vault: [], ring: null };
+const human = { name: playerName, human: true, avatar: appProfile?.avatar ?? -1, vault: [], ring: null };
 const defaultBotNames = ['سحر', 'بهرام', 'مهسا'];
 let idCounter = 0;
 const state = {
-  players: [human, ...defaultBotNames.slice(0, playerCount - 1).map(name => ({ name, human: false, vault: [], ring: null }))],
+  players: [human, ...defaultBotNames.slice(0, playerCount - 1).map((name, index) => ({ name, human: false, avatar: (index + 3) % 10, vault: [], ring: null }))],
   deck: [], burn: [], treasure: [], history: [], turn: 1, active: 0,
   busy: false, ended: false, advanced, startTime: 0, timer: null, turnHadReveal: false,
   choiceResolver: null, modalLocked: false, mode: 'base'
@@ -62,6 +63,13 @@ function score(player, final = false) {
 }
 function faName(player) { return player.human ? `${escapeHtml(player.name)} · شما` : `${escapeHtml(player.name)} · رایانه`; }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function avatarSource(player, index) {
+  const avatar = player?.avatar;
+  if (typeof avatar === 'string' && /^(data:image\/|https?:\/\/)/.test(avatar)) return avatar;
+  const n = Number(avatar);
+  const fallback = ((index + 3) % 10) + 1;
+  return `../../assets/img/avnew_${Number.isInteger(n) && n >= 0 && n <= 9 ? n + 1 : fallback}.webp`;
+}
 function cardMarkup(card, extra = '') {
   const type = typeInfo(card.type);
   return `<div class="mini-card ${extra}" title="${type.name}، ${fa(card.value)}"><img src="assets/cards/${card.type}.webp" alt="${type.name}"><span class="mini-name">${type.name}</span><span class="value">${fa(card.value)}</span></div>`;
@@ -75,9 +83,10 @@ function renderPlayers() {
     const ring = player.ring ? ringInfo(player.ring) : null;
     const stateText = state.ended ? 'پایان بازی' : index === state.active ? (player.human ? 'نوبت شما' : 'در حال بازی') : 'آماده';
     const groups = CARD_TYPES.map(type => ({ type, top: topCard(player.vault, type.id), count: player.vault.filter(card => card.type === type.id).length })).filter(group => group.top);
-    const preview = groups.length ? `<div class="player-vault-preview" aria-label="کارت‌های مخزن ${escapeHtml(player.name)}">${groups.map(({type,top,count}) => `<span class="vault-thumb" title="${type.name}، ارزش ${fa(top.value)}، ${fa(count)} کارت"><img src="assets/cards/${type.id}.webp" alt="${type.name}"><b>${fa(top.value)}</b></span>`).join('')}</div>` : '<div class="player-vault-empty">مخزن خالی</div>';
+    const visibleGroups = groups.sort((a,b) => b.top.value - a.top.value).slice(0, 5);
+    const preview = visibleGroups.length ? `<div class="player-vault-preview" aria-label="کارت‌های مخزن ${escapeHtml(player.name)}">${visibleGroups.map(({type,top,count}) => `<span class="vault-thumb" title="${type.name}، ارزش ${fa(top.value)}، ${fa(count)} کارت"><img src="assets/cards/${type.id}.webp" alt="${type.name}"><b>${fa(top.value)}</b></span>`).join('')}${groups.length > 5 ? `<span class="vault-thumb-more">+${fa(groups.length - 5)}</span>` : ''}</div>` : '<div class="player-vault-empty">مخزن خالی</div>';
     return `<button type="button" class="player-card ${index === state.active && !state.ended ? 'active' : ''} ${ring ? 'has-ring' : ''}" data-player-vault="${index}" aria-label="دیدن زمین ${escapeHtml(player.name)}">
-      <div class="avatar">${escapeHtml(player.name.slice(0, 1))}</div><div class="player-meta"><div class="player-name">${faName(player)}</div><div class="player-stats"><span>امتیاز</span><b class="player-score">${fa(score(player, state.ended))}</b><span class="player-state">${stateText}</span></div>${preview}</div>
+      <img class="avatar" src="${avatarSource(player,index)}" alt=""><div class="player-meta"><div class="player-headline"><b class="player-name">${faName(player)}</b><span class="player-score" title="امتیاز">${fa(score(player, state.ended))}</span><span class="player-state">${stateText}</span></div>${preview}</div>
       ${ring ? `<span class="player-ring" data-player-ring="${index}" role="button" tabindex="0" aria-label="قابلیت انگشتر ${ring.name}"><img src="assets/rings/${ring.id}.webp" alt=""><b>${ring.name}</b></span>` : ''}</button>`;
   }).join('');
 }
@@ -109,7 +118,6 @@ function render() {
   else if (state.busy) $('turnLabel').textContent = state.players[state.active].human ? 'در حال اجرای قابلیت کارت…' : `نوبت ${state.players[state.active].name} است…`;
   else if (activeIsHuman()) $('turnLabel').textContent = state.deck.length ? 'کارت بعدی را رو کن یا گنج را جمع‌آوری کن.' : 'دسته تمام شده؛ گنج این نوبت را جمع‌آوری کن.';
   else $('turnLabel').textContent = `نوبت ${state.players[state.active].name} است.`;
-  $('statusHint').textContent = state.advanced ? 'انگشترهای همهٔ بازیکنان رو هستند و قابلیتشان تا پایان بازی فعال است.' : 'کارت‌های رو شدهٔ این نوبت برای همه قابل دیدن است.';
 }
 function modalOpen(title, html, locked = false) {
   $('modalTitle').textContent = title; $('modalBody').innerHTML = html; state.modalLocked = locked;
@@ -129,8 +137,9 @@ function ask(actorIndex, title, description, choices, botPicker = null, choiceRe
   state.pendingChoices = choices;
   return new Promise(resolve => {
     state.choiceResolver = resolve;
-    const ownVault = actorIndex === 0 && ['خنجر','اسطرلاب','نعل','رند و نعل','نقشه'].includes(title) ? `<section class="decision-vault"><b>مخزن گنج تو · امتیاز ${fa(score(state.players[actorIndex], true))}</b><div class="decision-vault-row">${tops(state.players[actorIndex].vault).map(card => cardMarkup(card)).join('') || '<small>هنوز کارتی نداری</small>'}</div></section>` : '';
-    const body = `${description ? `<p>${description}</p>` : ''}${ownVault}<div class="choice-grid">${choices.map((choice, index) => `<button class="choice-btn" data-modal-choice="${index}">${choiceRenderer ? choiceRenderer(choice) : `<span><b>${escapeHtml(choice.label)}</b></span>`}</button>`).join('')}</div>`;
+    const needsRevealed = actorIndex === 0 && ['خنجر','اسطرلاب','نقشه'].includes(title);
+    const revealed = needsRevealed ? `<section class="decision-vault decision-revealed"><b>کارت‌های رو شدهٔ تو در این نوبت</b><div class="decision-vault-row">${state.treasure.map(card => cardMarkup(card)).join('') || '<small>هنوز کارتی رو نشده</small>'}</div></section>` : '';
+    const body = `${description ? `<p>${description}</p>` : ''}${revealed}<div class="choice-grid">${choices.map((choice, index) => `<button class="choice-btn" data-modal-choice="${index}">${choiceRenderer ? choiceRenderer(choice) : `<span><b>${escapeHtml(choice.label)}</b></span>`}</button>`).join('')}</div>`;
     modalOpen(title, body, true);
   });
 }
@@ -387,15 +396,19 @@ function openHelp() {
   const rings = RINGS.map(ring => `<li><b>${ring.name}:</b> ${ring.text}</li>`).join('');
   modalOpen('آموزش زیرخاکی', `<p>در نوبت خود کارت زیرخاکی رو کن. اگر نماد آن با کارت دیگری در گنج این نوبت یکی نباشد، قابلیت کارت اجرا می‌شود و می‌توانی ادامه بدهی یا گنج را جمع‌آوری کنی.</p><ul><li>با رو شدن نماد تکراری، نوبت می‌سوزد و کارت‌های گنج به دستهٔ سوخته‌ها می‌روند.</li><li>اگر فرش در گنج باشد، کارت‌های پیش از فرش به زمینت می‌روند و فرش و کارت‌های بعدش می‌سوزند.</li><li>جمع‌آوری، تمام کارت‌های گنج این نوبت را به زمینت منتقل می‌کند. زمین همهٔ بازیکنان برای دیگران قابل دیدن است.</li><li>از هر نماد، بالاترین ارزش در امتیاز حساب می‌شود؛ ارزش سکه ۴ تا ۹ و بقیه کارت‌ها ۲ تا ۷ است.</li><li>اگر کلید و صندوقچه را با هم جمع کنی، به تعداد کارت‌های جمع‌شده از سوخته‌ها کارت می‌گیری.</li></ul><h3>قابلیت کارت‌ها</h3><ul>${cards}</ul>${state.advanced ? `<h3>انگشترهای حالت پیشرفته</h3><ul>${rings}</ul>` : '<p>حالت پیشرفته، انگشترهای ویژه را در طول بازی فعال می‌کند.</p>'}`);
 }
-function openHistory() {
+function historyContent() {
   const saved = JSON.parse(localStorage.getItem('zk-history') || '[]');
   const rows = state.history.map(item => `<div class="history-item"><b>نوبت ${fa(item.turn)} · ${escapeHtml(item.player)}</b><br>${escapeHtml(item.text)}</div>`).join('');
   const games = saved.slice(0, 8).map(game => `<div class="history-item"><b>${new Date(game.date).toLocaleDateString('fa-IR')} · ${escapeHtml(game.winners.join('، '))}</b><br>امتیاز: ${game.scores.map(row => `${escapeHtml(row.name)} ${fa(row.score)}`).join(' · ')}</div>`).join('');
-  modalOpen('سابقهٔ بازی', `${state.history.length ? `<h3>بازی جاری</h3>${rows}` : '<p>هنوز حرکتی در این بازی ثبت نشده است.</p>'}${games ? `<h3>بازی‌های پایان‌یافته</h3>${games}` : ''}`);
+  return `${state.history.length ? `<h3>بازی جاری</h3>${rows}` : '<p>هنوز حرکتی در این بازی ثبت نشده است.</p>'}${games ? `<h3>بازی‌های پایان‌یافته</h3>${games}` : ''}`;
 }
-function openScores() {
+function scoresContent() {
   const rows = state.players.map(player => `<tr><td>${faName(player)}</td><td>${fa(score(player, state.ended))}</td><td>${fa(player.vault.length)}</td><td>${player.ring ? ringInfo(player.ring).name : '—'}</td></tr>`).join('');
-  modalOpen('امتیازها', `<table class="score-table"><thead><tr><th>بازیکن</th><th>امتیاز</th><th>کارت زمین</th><th>انگشتر</th></tr></thead><tbody>${rows}</tbody></table><p>امتیاز هر نماد، فقط از روی بالاترین کارت آن نماد حساب می‌شود.</p>`);
+  return `<table class="score-table"><thead><tr><th>بازیکن</th><th>امتیاز</th><th>کارت زمین</th><th>انگشتر</th></tr></thead><tbody>${rows}</tbody></table><p>امتیاز هر نماد، فقط از روی بالاترین کارت آن نماد حساب می‌شود.</p>`;
+}
+function openJournal(tab = 'history') {
+  const selected = tab === 'scores' ? 'scores' : 'history';
+  modalOpen('روند بازی و امتیازها', `<nav class="journal-tabs" aria-label="بخش‌های گزارش"><button type="button" data-journal-tab="history" class="${selected === 'history' ? 'selected' : ''}">روند بازی</button><button type="button" data-journal-tab="scores" class="${selected === 'scores' ? 'selected' : ''}">امتیازها</button></nav><section class="journal-panel">${selected === 'history' ? historyContent() : scoresContent()}</section>`);
 }
 function openPlayerVault(index) {
   const player = state.players[index];
@@ -492,8 +505,7 @@ $('drawBtn').addEventListener('click', async () => { if (!activeIsHuman() || sta
 $('deckCard').addEventListener('click', () => $('drawBtn').click());
 $('collectBtn').addEventListener('click', async () => { if (!activeIsHuman() || state.busy || state.ended) return; state.busy = true; render(); await collectTurn(state.active); });
 $('helpBtn').addEventListener('click', openHelp);
-$('historyBtn').addEventListener('click', openHistory);
-$('scoresBtn').addEventListener('click', openScores);
+$('journalBtn').addEventListener('click', () => openJournal());
 $('burnDeck').addEventListener('click', showBurnPile);
 $('backBtn').addEventListener('click', navigateBack);
 $('players').addEventListener('click', event => {
@@ -506,6 +518,8 @@ $('closeModal').addEventListener('click', () => modalClose());
 $('modal').addEventListener('click', event => { if (event.target === $('modal') && !state.modalLocked) modalClose(); });
 $('modal').addEventListener('cancel', event => { if (state.modalLocked) event.preventDefault(); else modalClose(); });
 $('modalBody').addEventListener('click', event => {
+  const journalTab = event.target.closest('[data-journal-tab]');
+  if (journalTab) { openJournal(journalTab.dataset.journalTab); return; }
   const choice = event.target.closest('[data-modal-choice]');
   if (choice && state.choiceResolver) { const index = Number(choice.dataset.modalChoice); const options = state.pendingChoices || []; const selected = options[index]; modalClose(selected); return; }
   const action = event.target.closest('[data-modal-action]');
