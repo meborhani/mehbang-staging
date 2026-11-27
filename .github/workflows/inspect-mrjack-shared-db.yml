@@ -27,5 +27,7 @@ jobs:
             "SELECT current_database() AS database, current_user AS role, to_regclass('public.mb_mrjack') IS NOT NULL AS mrjack_table_exists, to_regclass('public.mb_mrjack_seat') IS NOT NULL AS seats_table_exists, to_regclass('public.accounts') IS NOT NULL AS accounts_exists, to_regclass('public.mb_games') IS NOT NULL AS games_table_exists, to_regclass('public.mb_ntf') IS NOT NULL AS notifications_table_exists;"
           supabase db query --remote="$PROJECT_REF" --read-only --output=table \
             "SELECT n.nspname AS schema, p.proname AS function, pg_get_function_identity_arguments(p.oid) AS arguments FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('mb__session','jz__hist','mb__fids') ORDER BY p.proname;"
+          supabase db query --remote="$PROJECT_REF" --read-only --output=table \
+            "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_schema='supabase_migrations' AND table_name='schema_migrations' ORDER BY ordinal_position;"
       - name: Compare migration histories (read only)
         run: supabase migration list --remote="$PROJECT_REF"
