@@ -257,3 +257,9 @@ body:after{background:linear-gradient(180deg,#07122520,#0712253f 55%,#07122568)}
  .title-plaque{width:min(47vw,185px);height:52px;aspect-ratio:auto}
  .title-plaque>img{object-fit:contain}
 }
+
+/* Per-turn countdown is a centered number in the same circular control. */
+.timer{display:grid;place-items:center;flex-direction:unset;gap:0;padding:0;border-radius:50%;font-size:15px;line-height:1}
+.timer b{font-size:14px;line-height:1;font-weight:900;direction:ltr;font-variant-numeric:tabular-nums}
+.timer span{display:none}
+@media(max-width:650px){.timer{font-size:14px;padding:0}.timer b{font-size:13px}}
