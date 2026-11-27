@@ -400,10 +400,10 @@ function openScores() {
 function openPlayerVault(index) {
   const player = state.players[index];
   if (!player) return;
-  const groups = CARD_TYPES.map(type => ({ type, cards: player.vault.filter(card => card.type === type.id).sort((a,b) => a.value-b.value) })).filter(group => group.cards.length);
-  const cards = groups.length ? groups.map(group => `<section class="public-vault-group"><b>${group.type.name}</b><div class="card-row">${group.cards.map(card => cardMarkup(card, card.uid === topCard(player.vault, group.type.id)?.uid ? 'vault-card' : 'vault-card lower')).join('')}</div></section>`).join('') : '<p>هنوز کارتی در زمین این بازیکن نیست.</p>';
+  const groups = CARD_TYPES.map(type => ({ type, top: topCard(player.vault, type.id), count: player.vault.filter(card => card.type === type.id).length })).filter(group => group.top);
+  const cards = groups.length ? `<div class="public-vault-grid">${groups.map(({type, top, count}) => `<div class="public-vault-item"><div class="public-vault-card">${cardMarkup(top, 'public-vault-top')}</div><b>${escapeHtml(type.name)}</b><small>×${fa(count)} · امتیاز ${fa(top.value)}</small></div>`).join('')}</div>` : '<p class="public-vault-empty">هنوز کارتی در زمین این بازیکن نیست.</p>';
   const ring = player.ring ? ringInfo(player.ring) : null;
-  modalOpen(`زمین ${escapeHtml(player.name)}`, `${ring ? `<div class="ring-choice"><img src="assets/rings/${ring.id}.webp" alt="انگشتر ${ring.name}"><div><b>انگشتر ${ring.name}</b><p>${ring.text}</p></div></div>` : ''}${cards}<p>امتیاز فعلی: ${fa(score(player, state.ended))} · تعداد کارت‌ها: ${fa(player.vault.length)}</p>`);
+  modalOpen(`مخزن ${escapeHtml(player.name)} · امتیاز ${fa(score(player, state.ended))}`, `${ring ? `<div class="ring-choice public-vault-ring"><img src="assets/rings/${ring.id}.webp" alt="انگشتر ${ring.name}"><div><b>انگشتر ${ring.name}</b><p>${ring.text}</p></div></div>` : ''}${cards}<p class="public-vault-summary">${fa(player.vault.length)} کارت در مخزن · فقط بالاترین کارت هر نماد در امتیاز حساب می‌شود.</p>`);
 }
 function openRingInfo(index) {
   const player = state.players[index], ring = player?.ring && ringInfo(player.ring);

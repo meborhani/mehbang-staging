@@ -104,3 +104,32 @@
   .decks{flex-basis:120px}
   .deck-card{width:clamp(60px,20vw,75px)}
 }
+
+/* Align printed card names with the blank title ribbon on the approved artwork. */
+.mini-card .mini-name{top:8.5%;left:14%;right:30%;height:9%;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-size:clamp(6px,1.75vw,9px);line-height:1;text-align:center}
+.last-draw>.mini-card .mini-name{font-size:clamp(8px,2vw,11px)}
+/* A player's public vault is a compact gallery of the scoring card for every symbol. */
+.public-vault-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;align-items:start;margin:8px 0 4px}
+.public-vault-item{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;color:#f2d391;font-size:10px;line-height:1.25}
+.public-vault-card{width:100%;max-width:88px;position:relative;padding:2px;border:1px solid #c99b51;border-radius:7px;background:linear-gradient(145deg,#684820,#161b28);box-shadow:0 2px 7px #0009}
+.public-vault-top{width:100%;aspect-ratio:296/498;border:0;border-radius:4px;box-shadow:none}
+.public-vault-item>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
+.public-vault-item>small{color:#d0bd98;font-size:8px;white-space:nowrap}
+.public-vault-ring{margin:4px 0 8px;padding:5px 8px;gap:8px}
+.public-vault-ring img{width:36px;height:58px;flex:0 0 auto}
+.public-vault-ring p{font-size:9px;line-height:1.45}
+.public-vault-summary{margin:7px 0 0;padding-top:5px;border-top:1px solid #b18b4d55;color:#d7c59f;font-size:10px}
+.public-vault-empty{text-align:center;padding:18px 5px;color:#d2bd93}
+@media(max-width:650px){
+  .mini-card .mini-name{top:8.5%;left:14%;right:30%;height:9%;font-size:6px}
+  .last-draw>.mini-card .mini-name{font-size:9px}
+  .public-vault-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 5px;margin:5px 0 2px}
+  .public-vault-item{gap:1px;font-size:8px}
+  .public-vault-card{max-width:none;padding:1px;border-radius:5px}
+  .public-vault-item>b{font-size:7px}
+  .public-vault-item>small{font-size:7px}
+  .public-vault-ring{margin:2px 0 5px;padding:3px 6px}
+  .public-vault-ring img{width:28px;height:45px}
+  .public-vault-ring p{margin:1px 0;font-size:8px}
+  .public-vault-summary{margin-top:5px;font-size:8px}
+}
