@@ -133,3 +133,8 @@
   .public-vault-ring p{margin:1px 0;font-size:8px}
   .public-vault-summary{margin-top:5px;font-size:8px}
 }
+
+/* The title cartouche on the approved card art is lower than the first pass. */
+.mini-card .mini-name{top:12%;left:17%;right:25%;height:8%;}
+@media(max-width:650px){.mini-card .mini-name{top:12%;left:17%;right:25%;height:8%;}}
+@media(max-width:650px){.public-vault-top .mini-name{font-size:7px;text-shadow:0 1px #fff9}}
