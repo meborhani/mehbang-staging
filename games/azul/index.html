@@ -437,6 +437,91 @@ body[data-azul-theme] #app .board-main{grid-row:2!important;--tile:clamp(15px,mi
 body[data-azul-theme] #app .foot-actions{grid-row:3!important;grid-column:1/-1!important;min-height:18px!important;text-align:center}
 body[data-azul-theme] #app .floor{grid-row:4!important;grid-column:1/-1!important}
 body[data-azul-theme] #app .azul-my-turn + .status #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Ceramic pieces and frames for the two alternate boards. */
+body[data-azul-theme] #app{
+  --azul-porcelain:#fff0d4;
+  --azul-rim:#b58745;
+  --azul-cobalt:#17498a;
+  --azul-flower:"✥";
+}
+body[data-azul-theme="petrol"] #app{--azul-rim:#d6ac61;--azul-cobalt:#123f72}
+body[data-azul-theme] #app .header{
+  background:linear-gradient(90deg,transparent,#b98f4f44 48%,transparent) center/38% 1px no-repeat;
+}
+body[data-azul-theme] #app .header::after{
+  content:var(--azul-flower);
+  position:absolute;left:50%;translate:-50% 0;
+  color:var(--azul-line);font-size:clamp(14px,4vw,27px);pointer-events:none
+}
+body[data-azul-theme] #app .header :is(.icon-btn,#settings,#azul-back,#timer){
+  background:var(--azul-heading)!important;
+  color:var(--azul-heading-ink)!important;
+  border:1px solid var(--azul-rim)!important;
+  box-shadow:inset 0 0 0 2px #ffffff33,0 2px 3px #14262648!important;
+  text-shadow:none!important
+}
+body[data-azul-theme] #app #settings::after{color:var(--azul-heading-ink);text-shadow:none}
+body[data-azul-theme] #app #opponents .opponent{
+  border-radius:12px!important;
+  background:linear-gradient(160deg,#fff9e9,#eed8b8)!important;
+  box-shadow:inset 0 0 0 2px #fff6df,0 3px 5px #172b2b38!important
+}
+body[data-azul-theme] #app .opp-preview{background:transparent!important}
+body[data-azul-theme] #app #factories.factories .factory:nth-child(n){
+  isolation:isolate;border-radius:50%!important;
+  border:1px solid var(--azul-rim)!important;
+  background:radial-gradient(circle,#fff7e3 0 52%,#e2c394 53% 55%,#fff0d3 57% 70%,#bc8a44 71% 73%,#ffefcf 74%)!important;
+  box-shadow:inset 0 0 0 2px #fff7dc,inset 0 0 0 4px #bb8e47,0 3px 5px #152d3259!important
+}
+body[data-azul-theme] #app #factories.factories .factory::before{
+  content:"";position:absolute;inset:6%;z-index:-1;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 10deg,var(--azul-cobalt) 0deg 8deg,transparent 8deg 29deg);
+  mask-image:radial-gradient(circle,transparent 0 62%,black 63% 67%,transparent 68%);
+}
+body[data-azul-theme] #app #factories .fnum{
+  border:1px solid var(--azul-rim)!important;
+  background:var(--azul-heading)!important;color:var(--azul-heading-ink)!important;
+  text-shadow:none!important;
+}
+body[data-azul-theme] #app .tile{
+  border-radius:20%!important;border:1px solid #ffffff68!important;
+  background:linear-gradient(150deg,#ffffff38,transparent 48%,#0005),var(--azul-piece)!important;
+  box-shadow:inset 0 1px 2px #fff7,0 1px 3px #1d231f60!important
+}
+body[data-azul-theme] #app .tile[data-c="0"]{--azul-piece:#134ca3}
+body[data-azul-theme] #app .tile[data-c="1"]{--azul-piece:#aa231f}
+body[data-azul-theme] #app .tile[data-c="2"]{--azul-piece:#a76100}
+body[data-azul-theme] #app .tile[data-c="3"]{--azul-piece:#00787b}
+body[data-azul-theme] #app .tile[data-c="4"]{--azul-piece:#22242a}
+body[data-azul-theme] #app .tile::after{
+  content:attr(data-symbol)!important;display:block!important;
+  color:#fff4d8;font-size:clamp(9px,3.2vw,22px);line-height:1;
+  text-shadow:0 1px 1px #0006
+}
+body[data-azul-theme] #app .tile.selected{
+  outline:2px solid #fff7d8!important;box-shadow:0 0 0 3px #c08b34!important;
+  filter:none!important;transform:scale(1.08)!important
+}
+body[data-azul-theme] #app .player-area{
+  background:radial-gradient(ellipse at top,#fffaf0,transparent 74%),linear-gradient(140deg,#fff0d3,#f2ddbd)!important;
+  box-shadow:inset 0 0 0 2px #fff9e6,0 2px 6px #1a29284d!important
+}
+body[data-azul-theme] #app .player-area::before{opacity:.82}
+body[data-azul-theme] #app .player-head{border-color:transparent!important;background:transparent!important}
+body[data-azul-theme] #app .azul-board-turn{
+  border-radius:14px 4px;border:1px solid var(--azul-rim);
+  box-shadow:inset 0 0 0 2px #ffffff35,0 2px 3px #30271e30;
+  padding-inline:20px
+}
+body[data-azul-theme] #app .azul-board-turn::before,
+body[data-azul-theme] #app .azul-board-turn::after{
+  content:var(--azul-flower);margin-inline:5px;color:var(--azul-line)
+}
+body[data-azul-theme] #app .play-area #put-floor{
+  border:1px solid var(--azul-rim)!important;border-radius:15px!important;
+  background:var(--azul-heading)!important;color:var(--azul-heading-ink)!important;text-shadow:none!important
+}
 </style>
 </head><body>
 <main class="app" id="app"><header class="header"><div class="brand"><div class="brand-mark">❖</div><div><strong>آزول <span style="color:#a37b3e">| مهبانگ</span></strong><small>AZUL • MAHBANG</small></div></div><div class="actions"><button id="azul-back" class="icon-btn image-back" aria-label="بازگشت به هاب"></button><button class="icon-btn gear-btn" id="settings" aria-label="تنظیمات">⚙</button><button class="icon-btn image-help" id="help" aria-label="راهنمای بازی">؟</button><span id="round" class="pill">دور ۱</span><time id="timer" class="pill" aria-label="ثانیه‌های باقی‌مانده از نوبت">۰۰</time><button class="pill" id="mode" aria-label="تعداد بازیکنان">۴ نفر ▾</button><button class="icon-btn image-menu" id="restart" aria-label="شروع دوباره"></button></div></header>
