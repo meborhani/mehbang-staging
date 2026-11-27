@@ -218,3 +218,25 @@
   .player-headline{gap:2px}.player-headline .player-name{font-size:7px}.player-headline .player-score{font-size:9px}.player-headline .player-state{font-size:5px;padding:2px 3px}
   .vault-thumb{width:18px;height:25px;flex-basis:18px}
 }
+
+/* Keep the card name fully inside the printed ribbon at every rendered size. */
+.mini-card .mini-name{top:8.5%;left:16%;right:25%;height:7.2%;padding:0 1px;font-size:clamp(5px,1vw,8px);line-height:1;overflow:hidden;text-overflow:clip}
+.last-draw>.mini-card .mini-name{font-size:clamp(7px,1.25vw,9px)}
+.public-vault-top .mini-name{font-size:clamp(5px,.95vw,7px)}
+.deck-name{position:absolute;left:12%;right:12%;bottom:12%;display:block;padding:2px 1px;border:1px solid #e4bd6e;border-radius:8px;background:#151a22d9;color:#ffe2a0;font-size:clamp(7px,1.2vw,10px);line-height:1.2;font-weight:900;text-align:center;text-shadow:0 1px 2px #000;box-shadow:0 1px 4px #0008}
+.section-title{font-size:clamp(10px,1.5vw,13px)}
+.section-title small{font-size:clamp(8px,1.1vw,10px)}
+.table-head,.table-footer{font-size:clamp(8px,1.2vw,10px)}
+.empty-note{font-size:clamp(9px,1.3vw,11px)}
+@media(max-width:650px){
+ .mini-card .mini-name{top:8.5%;left:16%;right:25%;height:7.2%;font-size:5px}
+ .last-draw>.mini-card .mini-name{font-size:8px}
+ .public-vault-top .mini-name{font-size:6px}
+ .deck-name{font-size:8px;padding:2px 0}
+ .section-title{font-size:10px}.section-title small{font-size:8px}
+ .table-head,.table-footer{font-size:8px}.empty-note{font-size:9px}
+}
+.player-ring{top:auto;left:auto;right:3px;bottom:3px;width:16px;height:16px;border:1px solid #f0cf81;box-shadow:0 0 0 1px #583c22,0 1px 4px #0009}
+.player-vault-empty{font-size:9px}
+.player-headline .player-state{font-size:clamp(7px,1.05vw,9px)}
+@media(max-width:650px){.player-ring{right:2px;bottom:2px;width:14px;height:14px}.player-headline .player-state{font-size:7px}.player-vault-empty{font-size:8px}}

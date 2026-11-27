@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#121525">
   <title>زیرخاکی | مهبانگ گیم</title>
-  <link rel="stylesheet" href="styles.css?v=ui-round2-1">
+  <link rel="stylesheet" href="styles.css?v=ui-round2-2">
 </head>
 <body>
   <main class="app">
@@ -32,14 +32,14 @@
 
       <div class="decks">
         <button class="deck-card treasure-deck" id="deckCard" aria-label="رو کردن کارت زیرخاکی">
-          <img src="assets/treasure-deck.webp" alt="دستهٔ کارت زیرخاکی"><b id="drawDeckCount">۵۰</b>
+          <img src="assets/treasure-deck.webp" alt="دستهٔ کارت زیرخاکی"><span class="deck-name">زیرخاکی</span><b id="drawDeckCount">۵۰</b>
         </button>
         <div class="drawn-card-wrap">
           <div class="drawn-caption">آخرین کارت رو شده</div>
           <div id="lastDraw" class="last-draw empty"><span>هنوز کارتی رو نشده</span></div>
         </div>
         <button class="deck-card burn-deck" id="burnDeck" aria-label="دیدن سوخته‌ها">
-          <img src="assets/burn-deck.webp" alt="دستهٔ کارت‌های سوخته"><b id="burnCount">۱۰</b>
+          <img src="assets/burn-deck.webp" alt="دستهٔ کارت‌های سوخته"><span class="deck-name">سوخته‌ها</span><b id="burnCount">۱۰</b>
         </button>
       </div>
 
@@ -64,6 +64,6 @@
   </main>
 
   <dialog id="modal" class="modal"><div class="modal-frame"><button class="close-btn" id="closeModal" aria-label="بستن">×</button><h2 id="modalTitle">آموزش</h2><div id="modalBody" class="modal-body"></div></div></dialog>
-  <script src="app.js?v=ui-round2-1"></script>
+  <script src="app.js?v=ui-round2-2"></script>
 </body>
 </html>
