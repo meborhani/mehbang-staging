@@ -1,0 +1,75 @@
+name: Deploy Mr Jack backend to shared Supabase
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mrjack-shared-backend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: wcpznmhbmrudmzgdeblq
+      SUPABASE_URL: https://wcpznmhbmrudmzgdeblq.supabase.co
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Confirm shared target and inspect prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo 'Missing SUPABASE_ACCESS_TOKEN'; exit 1; }
+          test "$PROJECT_REF" = 'wcpznmhbmrudmzgdeblq' || { echo 'Unexpected Supabase target'; exit 1; }
+          supabase db query --remote="$PROJECT_REF" --read-only --output=table \
+            "SELECT current_database() AS database, current_user AS role, to_regclass('public.mb_mrjack') IS NOT NULL AS mrjack_exists, to_regclass('public.mb_mrjack_seat') IS NOT NULL AS seats_exist, to_regclass('public.accounts') IS NOT NULL AS accounts_exist, to_regclass('public.mb_games') IS NOT NULL AS game_history_exists, to_regclass('public.mb_ntf') IS NOT NULL AS notifications_exist, to_regprocedure('public.mb__session(text)') IS NOT NULL AS session_rpc_exists, to_regprocedure('public.jz__hist(bigint,jsonb)') IS NOT NULL AS history_rpc_exists, to_regprocedure('public.mb__fids(bigint)') IS NOT NULL AS followers_rpc_exists;"
+      - name: Apply only Mr Jack migration and record its version atomically
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            cat <<'SQL'
+          BEGIN;
+          DO $preflight$
+          BEGIN
+            IF to_regclass('public.mb_mrjack') IS NOT NULL OR to_regclass('public.mb_mrjack_seat') IS NOT NULL THEN
+              RAISE EXCEPTION 'Mr Jack tables already exist; refusing to apply an unexpected partial deployment';
+            END IF;
+            IF to_regclass('public.accounts') IS NULL OR to_regclass('public.mb_games') IS NULL OR to_regclass('public.mb_ntf') IS NULL
+               OR to_regprocedure('public.mb__session(text)') IS NULL OR to_regprocedure('public.jz__hist(bigint,jsonb)') IS NULL OR to_regprocedure('public.mb__fids(bigint)') IS NULL THEN
+              RAISE EXCEPTION 'Required Mahbang base schema is missing';
+            END IF;
+            IF EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations WHERE version='20261127') THEN
+              RAISE EXCEPTION 'Migration version 20261127 is already recorded';
+            END IF;
+          END
+          $preflight$;
+          SQL
+            cat supabase/migrations/20261127_mb_mrjack_server.sql
+            cat <<'SQL'
+          INSERT INTO supabase_migrations.schema_migrations(version,name)
+          VALUES ('20261127','mb_mrjack_server');
+          COMMIT;
+          SQL
+          } > /tmp/apply-mrjack.sql
+          supabase db query --remote="$PROJECT_REF" --yes --file /tmp/apply-mrjack.sql
+      - name: Deploy Mr Jack Edge Function
+        run: supabase functions deploy mrjack --project-ref "$PROJECT_REF"
+      - name: Smoke test deployed function
+        shell: bash
+        run: |
+          set -euo pipefail
+          ANON_KEY="$(node -e "const s=require('fs').readFileSync('sb-config.js','utf8'); const m=s.match(/key:'([^']+)'/); if(!m)process.exit(1); process.stdout.write(m[1]);")"
+          RESPONSE="$(curl --silent --show-error --fail-with-body --max-time 30 \
+            -H "apikey: $ANON_KEY" -H "Authorization: Bearer $ANON_KEY" \
+            -H 'Content-Type: application/json' \
+            -d '{"op":"invalid","code":"00000","token":""}' \
+            "$SUPABASE_URL/functions/v1/mrjack")"
+          node -e "const x=JSON.parse(process.argv[1]); if(x.ok!==false||x.why!=='bad') process.exit(1); console.log('Mr Jack Edge Function is deployed and returned the expected validation response.');" "$RESPONSE"
