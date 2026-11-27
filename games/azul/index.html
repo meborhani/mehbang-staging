@@ -411,13 +411,38 @@ body[data-azul-theme] #app .player-area.azul-my-turn{outline:2px solid var(--azu
 body[data-azul-theme] #app .player-area.azul-my-turn:after{display:none!important}
 body[data-azul-theme] #app .wall-cell.empty:after{opacity:.22!important}
 body[data-azul-theme] #app .status,body[data-azul-theme] #app .status span{color:var(--azul-ink)!important;text-shadow:none!important}
-body[data-azul-theme="workshop"] #app .opponent{background:var(--azul-panel)!important}
+/* The two ceramic layouts share the board markup and keep their own palette. */
+body[data-azul-theme="petrol"]{--azul-heading:#114b4b;--azul-heading-ink:#fff1d6;--azul-line:#d2ac63}
+body[data-azul-theme="workshop"]{--azul-heading:#fbedd2;--azul-heading-ink:#183955;--azul-line:#af8754}
+body[data-azul-theme="petrol"] #app{background:radial-gradient(ellipse at 50% 14%,#1f5a56,transparent 67%),repeating-conic-gradient(from 22.5deg at 13px 13px,#f9d5860c 0deg 5deg,transparent 5deg 45deg) 0 0/26px 26px,var(--azul-surface)!important}
+body[data-azul-theme="workshop"] #app{background:radial-gradient(ellipse at 20% 0%,#fff4df,transparent 65%),var(--azul-surface)!important}
+body[data-azul-theme] #app #opponents .opponent{border:1px solid var(--azul-line)!important;background:var(--azul-panel)!important;box-shadow:0 2px 5px #21322d30!important}
+body[data-azul-theme] #app .opp-head{background:var(--azul-heading)!important;border-bottom:1px solid var(--azul-line)}
+body[data-azul-theme] #app .opp-name{color:var(--azul-heading-ink)!important;text-shadow:none!important;font-weight:900}
+body[data-azul-theme="workshop"] #app .opp-score{background:#b8955c!important;color:#132d44!important;text-shadow:none!important}
+body[data-azul-theme] #app #factories.factories .factory.empty{opacity:.64!important}
+body[data-azul-theme="petrol"] #app #factories.factories .factory:nth-child(n){width:min(88%,23cqh,100px)!important}
+body[data-azul-theme] #app .table-layout{grid-template-rows:minmax(0,1fr) minmax(36px,21%);gap:7px}
+body[data-azul-theme] #app #center{width:min(100%,430px)!important;margin-inline:auto;border:2px solid var(--azul-line)!important;border-radius:28px!important;box-shadow:inset 0 0 0 2px #ffffff70,inset 0 2px 8px #16324540!important}
+body[data-azul-theme="petrol"] #app #center{background:linear-gradient(#fff3d2a8,#fff3d2a8),url('assets/center.webp') center/100% 100%,var(--azul-pool)!important}
+body[data-azul-theme="workshop"] #app #center{background:radial-gradient(ellipse at 50% 0%,#e5ffff8a,transparent 75%),linear-gradient(135deg,#70c4c2,#3e929b)!important}
+body[data-azul-theme] #app .center .tile{flex:none}
+.azul-board-turn{display:none}
+body[data-azul-theme] #app .player-area{grid-template-rows:auto minmax(0,1fr) auto auto!important;padding:4px 6px!important}
+body[data-azul-theme] #app .azul-board-turn{display:block;grid-row:1;grid-column:1/-1;justify-self:center;direction:rtl;padding:1px 14px;border:1px solid var(--azul-line);border-radius:12px;background:var(--azul-heading);color:var(--azul-heading-ink);font-size:clamp(10px,2.8vw,15px);font-weight:900;line-height:1.45}
+body[data-azul-theme] #app .player-area:not(.azul-my-turn) .azul-board-turn{visibility:hidden}
+body[data-azul-theme] #app .player-head{grid-row:2!important;background:var(--azul-heading)!important;box-shadow:none!important}
+body[data-azul-theme] #app .player-head strong,body[data-azul-theme] #app .player-score{background:var(--azul-heading)!important;color:var(--azul-heading-ink)!important;text-shadow:none!important;box-shadow:none!important}
+body[data-azul-theme] #app .board-main{grid-row:2!important;--tile:clamp(15px,min(5.2vw,2.8dvh),29px)}
+body[data-azul-theme] #app .foot-actions{grid-row:3!important;grid-column:1/-1!important;min-height:18px!important;text-align:center}
+body[data-azul-theme] #app .floor{grid-row:4!important;grid-column:1/-1!important}
+body[data-azul-theme] #app .azul-my-turn + .status #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 </head><body>
 <main class="app" id="app"><header class="header"><div class="brand"><div class="brand-mark">❖</div><div><strong>آزول <span style="color:#a37b3e">| مهبانگ</span></strong><small>AZUL • MAHBANG</small></div></div><div class="actions"><button id="azul-back" class="icon-btn image-back" aria-label="بازگشت به هاب"></button><button class="icon-btn gear-btn" id="settings" aria-label="تنظیمات">⚙</button><button class="icon-btn image-help" id="help" aria-label="راهنمای بازی">؟</button><span id="round" class="pill">دور ۱</span><time id="timer" class="pill" aria-label="ثانیه‌های باقی‌مانده از نوبت">۰۰</time><button class="pill" id="mode" aria-label="تعداد بازیکنان">۴ نفر ▾</button><button class="icon-btn image-menu" id="restart" aria-label="شروع دوباره"></button></div></header>
 <section id="opponents" class="opponents" aria-label="صفحه حریفان"></section>
 <section class="play-area"><div class="section-heading"><span>◈ کارخانه‌های کاشی</span><small id="bag">کیسه: ۰</small></div><div class="table-layout"><div id="factories" class="factories"></div><div class="center-row"><span class="center-name">مرکز میز</span><div id="center" class="center"></div></div></div><div class="reserve-row" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></section>
-<section class="player-area"><div class="board-wash" aria-hidden="true"><i></i><i></i><i></i></div><div class="player-head"><span class="player-avatar-wrap"><img id="my-avatar" class="player-avatar" src="assets/avatar_sara.webp" alt="آواتار شما"></span><strong id="my-name">صفحه شما</strong><div class="player-score"><span id="my-score">۰</span><small>امتیاز</small></div></div><div class="board-main"><div id="patterns" class="pattern-side"></div><div class="wall-divider"></div><div id="wall" class="wall-side"></div></div><div id="floor" class="floor"></div><div class="foot-actions"><span id="instruction" class="instruction" aria-live="polite">برای شروع، یک رنگ انتخاب کن</span><button id="tutorial-exit" class="cta secondary hide" data-tutorial-exit>خروج از آموزش</button><button id="put-floor" disabled>🔥 سوزاندن</button></div></section>
+<section class="player-area"><span class="azul-board-turn" aria-hidden="true">نوبت شماست</span><div class="board-wash" aria-hidden="true"><i></i><i></i><i></i></div><div class="player-head"><span class="player-avatar-wrap"><img id="my-avatar" class="player-avatar" src="assets/avatar_sara.webp" alt="آواتار شما"></span><strong id="my-name">صفحه شما</strong><div class="player-score"><span id="my-score">۰</span><small>امتیاز</small></div></div><div class="board-main"><div id="patterns" class="pattern-side"></div><div class="wall-divider"></div><div id="wall" class="wall-side"></div></div><div id="floor" class="floor"></div><div class="foot-actions"><span id="instruction" class="instruction" aria-live="polite">برای شروع، یک رنگ انتخاب کن</span><button id="tutorial-exit" class="cta secondary hide" data-tutorial-exit>خروج از آموزش</button><button id="put-floor" disabled>🔥 سوزاندن</button></div></section>
 <footer class="status"><span id="status">نوبت شماست</span><span id="message">کاشی‌های دلخواه را انتخاب کن</span></footer></main>
 <div class="toast" id="toast"></div><div class="modal hide" id="modal"><div class="modal-card" id="modal-content"></div></div>
 <script>
