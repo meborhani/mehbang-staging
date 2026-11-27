@@ -4,7 +4,7 @@
    app code is updated, so they must NOT be wiped on every deploy -- only
    the small CORE cache (app shell/html) is tied to VER and rotated. Bump
    ASSETS_VER by hand only if the image files themselves are replaced. */
-var VER='20261115150721',CORE='datis-core-'+VER,RUN='datis-run';
+var VER='20261127-azul-e4f2af0',CORE='datis-core-'+VER,RUN='datis-run';
 var ASSETS_VER='v1',ASSETS='datis-assets-'+ASSETS_VER;
 var ASSET_RE=/\/(assets|hub-assets)\//;
 var FILES=['./','index.html','manifest.webmanifest','peerjs.min.js','mb-192.png','mb-512.png','mb-maskable.png','mb-apple.png'];
@@ -38,6 +38,21 @@ self.addEventListener('fetch',function(e){
   if(r.method!=='GET')return;
   var u=new URL(r.url);
   if(u.origin===location.origin){
+    if(r.mode==='navigate' && /\/games\/azul\/(?:index\.html)?$/.test(u.pathname)){
+      var azulPage=new URL('games/azul/index.html',self.registration.scope).href;
+      e.respondWith(caches.open(CORE).then(function(c){
+        return fetch(r,{cache:'no-store'}).then(function(res){
+          if(res.ok){
+            var copy=res.clone();
+            return c.put(azulPage,copy).catch(function(){}).then(function(){return res;});
+          }
+          return res;
+        }).catch(function(){
+          return c.match(azulPage).then(function(saved){return saved||Response.error();});
+        });
+      }));
+      return;
+    }
     /* page: try the network first so updates arrive, fall back to the saved copy offline */
     if(r.mode==='navigate'){
       e.respondWith(fetch(r.url,{cache:'no-cache',credentials:'same-origin'}).then(function(res){var cp=res.clone();caches.open(CORE).then(function(c){c.put('index.html',cp);});return res;}).catch(function(){return caches.match('index.html').then(function(m){return m||caches.match('./');});}));
