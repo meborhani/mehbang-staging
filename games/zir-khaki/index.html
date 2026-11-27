@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121525">
+  <title>زیرخاکی | مهبانگ گیم</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="بازگشت به منو"><span class="back-arrow">←</span></button>
+      <div class="title-plaque"><img src="assets/title-plaque.webp" alt="زیرخاکی"><small id="modeLabel">جویندگان گنج</small></div>
+      <div class="top-actions">
+        <div class="timer" aria-label="زمان بازی"><span>◷</span><b id="timer">۰۰:۰۰</b></div>
+        <button class="icon-btn help-btn" id="helpBtn" aria-label="آموزش بازی">؟</button>
+      </div>
+    </header>
+
+    <section class="players" aria-label="بازیکنان و امتیازها" id="players"></section>
+
+    <section class="table" aria-label="میز بازی">
+      <div class="table-head">
+        <span class="round-badge">نوبت <b id="turnNo">۱</b></span>
+        <span class="turn-label" id="turnLabel">با احتیاط گنج‌ها را بیرون بکش</span>
+        <span class="deck-count">زیرخاکی <b id="deckCount">۵۰</b></span>
+      </div>
+
+      <div class="decks">
+        <button class="deck-card treasure-deck" id="deckCard" aria-label="رو کردن کارت زیرخاکی">
+          <img src="assets/treasure-deck.webp" alt="دستهٔ کارت زیرخاکی"><b id="drawDeckCount">۵۰</b>
+        </button>
+        <div class="drawn-card-wrap">
+          <div class="drawn-caption">آخرین کارت رو شده</div>
+          <div id="lastDraw" class="last-draw empty"><span>هنوز کارتی رو نشده</span></div>
+        </div>
+        <button class="deck-card burn-deck" id="burnDeck" aria-label="دیدن سوخته‌ها">
+          <img src="assets/burn-deck.webp" alt="دستهٔ کارت‌های سوخته"><b id="burnCount">۱۰</b>
+        </button>
+      </div>
+
+      <section class="revealed-area" aria-label="گنج‌های رو شده در نوبت جاری">
+        <div class="section-title"><span>گنج‌های رو شده در این نوبت</span><small id="roundValue">۰ کارت</small></div>
+        <div id="revealedCards" class="card-row revealed-row"><div class="empty-note">هر کارت رو شده اینجا می‌ماند تا نوبت تمام شود.</div></div>
+      </section>
+
+      <section class="vault-area" aria-label="مخزن گنج بازیکن فعال">
+        <div class="section-title"><span id="vaultTitle">مخزن گنج شما</span><small>بالاترین ارزش هر نماد در امتیاز حساب می‌شود</small></div>
+        <div id="vaultCards" class="card-row vault-row"></div>
+        <div class="vault-total"><span>امتیاز فعلی مخزن</span><b id="score">۰</b></div>
+      </section>
+      <div class="table-footer"><span id="hint">ریسک با توست؛ کارت بعدی می‌تواند گنج یا خطر باشد.</span><span>سوخته‌ها: <b id="burnCountFooter">۱۰</b></span></div>
+    </section>
+
+    <nav class="controls" aria-label="اقدام‌های بازی">
+      <button class="main-action collect" id="collectBtn" disabled><span class="action-icon">◆</span><span>جمع‌آوری گنج</span><small>پایان نوبت</small></button>
+      <button class="main-action draw" id="drawBtn"><span class="action-icon">✦</span><span>کارت بعدی</span><small>ادامهٔ جست‌وجو</small></button>
+    </nav>
+    <footer class="footer-actions">
+      <button class="utility-btn" id="historyBtn"><span>▤</span> سابقهٔ بازی</button>
+      <button class="utility-btn" id="scoresBtn"><span>♜</span> امتیازات</button>
+      <span class="turn-hint" id="statusHint">کارت‌های رو شدهٔ این نوبت برای همه قابل دیدن است.</span>
+    </footer>
+  </main>
+
+  <dialog id="modal" class="modal"><div class="modal-frame"><button class="close-btn" id="closeModal" aria-label="بستن">×</button><h2 id="modalTitle">آموزش</h2><div id="modalBody" class="modal-body"></div></div></dialog>
+  <script src="app.js"></script>
+</body>
+</html>

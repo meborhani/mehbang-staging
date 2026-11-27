@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101b31">
+  <title>ورود به زیرخاکی | مهبانگ گیم</title>
+  <link rel="stylesheet" href="lobby.css">
+</head>
+<body>
+  <main class="lobby">
+    <header class="lobby-header">
+      <button class="round-button" id="backToHub" aria-label="بازگشت">←</button>
+      <div class="brand"><span class="brand-gem">✦</span><div><h1>زیرخاکی</h1><small>جویندگان گنج</small></div><span class="brand-gem">✦</span></div>
+      <button class="round-button help" aria-label="آموزش">؟</button>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">بازی کارتیِ ریسک و گنج</span>
+        <h2>هر کارت، یک قدم<br>نزدیک‌تر به گنج</h2>
+        <p>تا کجا پیش می‌روی؟ کارت بعدی را رو کن یا پیش از سوختن، گنجت را جمع کن.</p>
+        <div class="quick-facts"><span>۲ تا ۴ بازیکن</span><i></i><span>۱۵ دقیقه به بالا</span><i></i><span>سن ۱۲+</span></div>
+      </div>
+      <div class="hero-cards" aria-hidden="true">
+        <img class="hero-card card-back" src="assets/cards/map.webp" alt="">
+        <img class="hero-card card-mid" src="assets/cards/key.webp" alt="">
+        <img class="hero-card card-front" src="assets/cards/coin.webp" alt="">
+        <div class="spark spark-a">✦</div><div class="spark spark-b">✧</div>
+      </div>
+      <div class="hero-stamp"><span>ROOMIZ<br>GAMES</span></div>
+    </section>
+
+    <section class="mode-section">
+      <div class="section-heading"><span>چطور بازی می‌کنی؟</span><small>روش بازی را انتخاب کن</small></div>
+      <div class="mode-grid">
+        <button class="mode-card selected" data-mode="computer">
+          <span class="mode-icon">♟</span><span class="mode-info"><b>بازی با رایانه</b><small>یک‌نفره، با حریف‌های هوشمند</small></span><span class="radio"></span>
+        </button>
+        <button class="mode-card" data-mode="online">
+          <span class="mode-icon">♧</span><span class="mode-info"><b>بازی آنلاین</b><small>اتاق بساز یا به بازی گروهی بپیوند</small></span><span class="radio"></span>
+        </button>
+      </div>
+      <div class="online-options" id="onlineOptions" hidden><button data-online>ساخت اتاق</button><button data-online>بازی گروهی</button><button data-online>پیوستن با کد</button></div>
+    </section>
+
+    <section class="setup-grid">
+      <div class="setup-panel players-panel">
+        <div class="section-heading"><span>تعداد بازیکنان</span><small>همراه با شما</small></div>
+        <div class="stepper"><button id="minus" aria-label="کم کردن بازیکن">−</button><strong id="playerCount">۴</strong><button id="plus" aria-label="زیاد کردن بازیکن">+</button><span>بازیکن</span></div>
+        <div class="seat-preview"><span class="seat human">شما</span><span class="seat bot">رایانه</span><span class="seat bot">رایانه</span><span class="seat bot">رایانه</span></div>
+      </div>
+      <div class="setup-panel rules-panel">
+        <div class="section-heading"><span>حالت بازی</span><small>قانون دلخواهت را انتخاب کن</small></div>
+        <div class="rules-options">
+          <button class="rule-option selected" data-rules="base"><b>پایه</b><small>قوانین اصلی و ساده</small></button>
+          <button class="rule-option advanced" data-rules="advanced"><span class="ring-preview"><img src="assets/rings/snake-charmer.webp" alt=""></span><span><b>پیشرفته</b><small>با کارت‌های انگشتری ویژه</small></span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="footer-panel">
+      <div class="selected-summary"><span class="summary-mark">✦</span><span><b id="summaryMode">بازی با رایانه</b><small id="summaryRules">حالت پایه · ۴ بازیکن</small></span></div>
+      <button class="start-button" id="startGame"><span>شروع ماجراجویی</span><b>←</b></button>
+      <div class="secondary-actions"><button id="tutorialBtn"><span>◉</span> آموزش بازی</button><button id="historyBtn"><span>▤</span> سوابق بازی</button></div>
+    </section>
+    <footer class="legal-note">طرح ورود به بازی زیرخاکی <span>•</span> مهبانگ گیم</footer>
+  </main>
+  <dialog id="lobbyModal" class="lobby-modal"><button id="closeLobbyModal" aria-label="بستن">×</button><h2 id="lobbyModalTitle"></h2><div id="lobbyModalBody"></div></dialog>
+  <script>
+    let count=4, mode='computer', rules='base';
+    const $=id=>document.getElementById(id), fa=n=>String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]), query=new URLSearchParams(location.search), player=query.get('player')||'شما';
+    function update(){ $('playerCount').textContent=fa(count); $('summaryMode').textContent=mode==='computer'?'بازی با رایانه':'بازی آنلاین'; $('summaryRules').textContent=`حالت ${rules==='base'?'پایه':'پیشرفته'} · ${fa(count)} بازیکن`; document.querySelectorAll('.seat').forEach((s,i)=>s.hidden=i>=count); }
+    function show(title,html){$('lobbyModalTitle').textContent=title;$('lobbyModalBody').innerHTML=html;$('lobbyModal').showModal()}
+    $('minus').onclick=()=>{count=Math.max(2,count-1);update()}; $('plus').onclick=()=>{count=Math.min(4,count+1);update()};
+    $('backToHub').onclick=()=>{if(window.parent!==window)window.parent.postMessage({type:'zir-khaki:back'},location.origin);else location.href='../../index.html'};
+    document.querySelectorAll('.mode-card').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.mode-card').forEach(x=>x.classList.toggle('selected',x===b));$('onlineOptions').hidden=mode!=='online';update()});
+    document.querySelectorAll('.rule-option').forEach(b=>b.onclick=()=>{rules=b.dataset.rules;document.querySelectorAll('.rule-option').forEach(x=>x.classList.toggle('selected',x===b));update()});
+    document.querySelectorAll('[data-online]').forEach(b=>b.onclick=()=>show('بازی آنلاین زیرخاکی','<p>نسخهٔ اولیهٔ زیرخاکی فعلاً بازی با رایانه را دارد. اتصال آنلاین به موتور سرور در مرحلهٔ بعد اضافه می‌شود.</p>'));
+    $('startGame').onclick=()=>{if(mode==='online'){show('بازی آنلاین زیرخاکی','<p>نسخهٔ اولیهٔ زیرخاکی فعلاً بازی با رایانه را دارد. اتصال آنلاین به موتور سرور در مرحلهٔ بعد اضافه می‌شود.</p>');return;}const data={type:'zir-khaki:start',players:count,rules,player};if(window.parent!==window)window.parent.postMessage(data,location.origin);else location.href=`index.html?players=${count}&rules=${rules}&player=${encodeURIComponent(player)}`};
+    $('tutorialBtn').onclick=()=>show('آموزش زیرخاکی','<p>در نوبت خود کارت رو کن. اگر نمادش تکراری نباشد، قابلیت آن را اجرا می‌کنی و بعد می‌توانی ادامه بدهی یا گنج همان نوبت را جمع‌آوری کنی.</p><ul><li>با نماد تکراری می‌سوزی؛ فرش کارت‌های پیش از خودش را نجات می‌دهد.</li><li>از هر نماد فقط بالاترین کارت زمین در امتیاز پایانی حساب می‌شود.</li><li>اگر کلید و صندوقچه را با هم جمع کنی، به تعداد کارت‌های جمع‌شده از سوخته‌ها کارت جایزه می‌گیری.</li></ul>');
+    $('historyBtn').onclick=()=>{const games=JSON.parse(localStorage.getItem('zk-history')||'[]');show('سوابق بازی',games.length?games.slice(0,10).map(g=>`<p>${new Date(g.date).toLocaleDateString('fa-IR')} · ${g.winners.join('، ')} · ${g.scores.map(s=>`${s.name}: ${fa(s.score)}`).join(' | ')}</p>`).join(''):'<p>هنوز بازی پایان‌یافته‌ای ثبت نشده است.</p>')};
+    $('closeLobbyModal').onclick=()=>$('lobbyModal').close();
+    update();
+  </script>
+</body>
+</html>

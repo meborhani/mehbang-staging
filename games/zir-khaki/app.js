@@ -1,0 +1,490 @@
+const CARD_TYPES = [
+  { id: 'astrolabe', name: 'اسطرلاب', effect: 'کارت روی دسته را ببین؛ آن را رو کن یا نوبت را با جمع‌آوری تمام کن.' },
+  { id: 'pistol', name: 'تپانچه', effect: 'بالاترین کارت یک نماد را از زمین بازیکن دیگری بردار و بسوزان.' },
+  { id: 'dagger', name: 'خنجر', effect: 'بالاترین کارت یک نماد را از زمین بازیکن دیگری بدزد و قابلیت آن را اجرا کن.' },
+  { id: 'carpet', name: 'فرش', effect: 'اگر بسوزی، کارت‌های پیش از فرش را نگه می‌داری؛ خود فرش و کارت‌های پس از آن می‌سوزند.' },
+  { id: 'snake', name: 'مار', effect: 'دو کارت دیگر را به اجبار رو کن و قابلیت هرکدام را اجرا کن.' },
+  { id: 'horseshoe', name: 'نعل', effect: 'یک کارت از زمین خودت به منطقهٔ گنج بیاور و قابلیت آن را اجرا کن.' },
+  { id: 'coin', name: 'سکه', effect: 'قابلیت ویژه ندارد؛ ارزش سکه‌ها از ۴ تا ۹ است.' },
+  { id: 'chest', name: 'صندوقچه', effect: 'اگر هنگام جمع‌آوری همراه کلید باشد، از سوخته‌ها کارت پاداش می‌گیری.' },
+  { id: 'map', name: 'نقشه', effect: 'یکی از حداکثر سه کارت سوخته را انتخاب کن و قابلیت آن را اجرا کن.' },
+  { id: 'key', name: 'کلید', effect: 'اگر هنگام جمع‌آوری همراه صندوقچه باشد، از سوخته‌ها کارت پاداش می‌گیری.' }
+];
+const RINGS = [
+  { id: 'snake-charmer', name: 'مارگیر', text: 'با رو شدن مار، همان کارت را به زمین خودت ببر و دو کارت اجباری را نکش.' },
+  { id: 'strongman', name: 'زورگیر', text: 'کارتی که با تپانچه از زمین بازیکن دیگری می‌سوزانی، به زمین خودت اضافه کن.' },
+  { id: 'dagger-master', name: 'تیغ‌زن', text: 'با خنجر می‌توانی از هر نمادی بدزدی، حتی نمادی که در زمین خودت داری.' },
+  { id: 'treasure-lover', name: 'مال‌دوست', text: 'با جمع‌آوری کلید و صندوقچه، دو برابر کارت‌های جمع‌شده از سوخته‌ها بردار.' },
+  { id: 'goldsmith', name: 'زرگر', text: 'اگر در پایان بازی سکه داشته باشی، ۵ امتیاز اضافه بگیر.' },
+  { id: 'map-reader', name: 'نقشه‌خوان', text: 'اگر در پایان بازی نقشه داشته باشی، ۵ امتیاز اضافه بگیر.' },
+  { id: 'trickster', name: 'رند', text: 'با رو شدن نعل، به‌جای یک کارت باید دو کارت از زمین خودت بازی کنی.' },
+  { id: 'fortune-teller', name: 'طالع‌بین', text: 'با رو شدن اسطرلاب، سه کارت بالای دسته را ببین و به همان ترتیب برگردان.' }
+];
+const VALUES = [2, 3, 4, 5, 6, 7];
+const $ = (id) => document.getElementById(id);
+const fa = (n) => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const params = new URLSearchParams(location.search);
+const playerName = (params.get('player') || 'شما').slice(0, 24);
+const playerCount = Math.max(2, Math.min(4, Number(params.get('players')) || 4));
+const advanced = params.get('rules') === 'advanced';
+const human = { name: playerName, human: true, vault: [], ring: null };
+const defaultBotNames = ['سحر', 'بهرام', 'مهسا'];
+let idCounter = 0;
+const state = {
+  players: [human, ...defaultBotNames.slice(0, playerCount - 1).map(name => ({ name, human: false, vault: [], ring: null }))],
+  deck: [], burn: [], treasure: [], history: [], turn: 1, active: 0,
+  busy: false, ended: false, advanced, startTime: 0, timer: null, turnHadReveal: false,
+  choiceResolver: null, modalLocked: false, mode: 'base'
+};
+
+function shuffle(items) {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function makeCard(type, value) { return { type, value, uid: `zk-${++idCounter}` }; }
+function typeInfo(id) { return CARD_TYPES.find(type => type.id === id); }
+function ringInfo(id) { return RINGS.find(ring => ring.id === id); }
+function newDeck() {
+  const cards = [];
+  CARD_TYPES.forEach(type => (type.id === 'coin' ? [4, 5, 6, 7, 8, 9] : VALUES).forEach(value => cards.push(makeCard(type.id, value))));
+  const starters = CARD_TYPES.map(type => cards.find(card => card.type === type.id && card.value === (type.id === 'coin' ? 4 : 2)));
+  const starterIds = new Set(starters.map(card => card.uid));
+  state.burn = shuffle(starters);
+  state.deck = shuffle(cards.filter(card => !starterIds.has(card.uid)));
+}
+function topCard(cards, typeId) { return cards.filter(card => card.type === typeId).reduce((best, card) => !best || card.value > best.value ? card : best, null); }
+function score(player, final = false) {
+  let total = CARD_TYPES.reduce((sum, type) => sum + (topCard(player.vault, type.id)?.value || 0), 0);
+  if (final && player.ring === 'goldsmith' && player.vault.some(card => card.type === 'coin')) total += 5;
+  if (final && player.ring === 'map-reader' && player.vault.some(card => card.type === 'map')) total += 5;
+  return total;
+}
+function faName(player) { return player.human ? `${escapeHtml(player.name)} · شما` : `${escapeHtml(player.name)} · رایانه`; }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function cardMarkup(card, extra = '') {
+  const type = typeInfo(card.type);
+  return `<div class="mini-card ${extra}" title="${type.name}، ${fa(card.value)}"><img src="assets/cards/${card.type}.webp" alt="${type.name}"><span class="mini-name">${type.name}</span><span class="value">${fa(card.value)}</span></div>`;
+}
+function log(text, playerIndex = state.active) {
+  state.history.unshift({ turn: state.turn, player: state.players[playerIndex]?.name || 'بازی', text, time: Date.now() });
+}
+function activeIsHuman() { return !!state.players[state.active]?.human; }
+function renderPlayers() {
+  $('players').innerHTML = state.players.map((player, index) => {
+    const ring = player.ring ? ringInfo(player.ring) : null;
+    const stateText = state.ended ? 'پایان بازی' : index === state.active ? (player.human ? 'نوبت شما' : 'در حال بازی') : 'آماده';
+    return `<button type="button" class="player-card ${index === state.active && !state.ended ? 'active' : ''} ${ring ? 'has-ring' : ''}" data-player-vault="${index}" aria-label="دیدن زمین ${escapeHtml(player.name)}">
+      <div class="avatar">${escapeHtml(player.name.slice(0, 1))}</div><div class="player-meta"><div class="player-name">${faName(player)}</div><div class="player-stats"><span>امتیاز</span><b class="player-score">${fa(score(player, state.ended))}</b><span class="player-state">${stateText}</span></div></div>
+      ${ring ? `<img class="player-ring" src="assets/rings/${ring.id}.webp" title="${ring.name}: ${ring.text}" alt="انگشتر ${ring.name}">` : ''}</button>`;
+  }).join('');
+}
+function renderVault() {
+  const player = state.players[0];
+  const groups = CARD_TYPES.map(type => ({ type, top: topCard(player.vault, type.id), count: player.vault.filter(card => card.type === type.id).length })).filter(group => group.top);
+  $('vaultCards').innerHTML = groups.length ? groups.map(({type, top, count}) => `<div class="vault-entry">${cardMarkup(top, 'vault-card')}<span class="vault-count">×${fa(count)}</span></div>`).join('') : '<div class="empty-note">کارت‌های جمع‌شدهٔ تو با همین طرح کارت‌ها اینجا می‌مانند.</div>';
+  $('score').textContent = fa(score(player, state.ended));
+}
+function renderTreasure() {
+  $('revealedCards').innerHTML = state.treasure.length ? state.treasure.map((card, index) => cardMarkup(card, index === state.treasure.length - 1 ? 'newest last-card-shift' : '')).join('') : '<div class="empty-note">کارت‌های رو شدهٔ این نوبت اینجا دیده می‌شوند.</div>';
+  const total = state.treasure.reduce((sum, card) => sum + card.value, 0);
+  $('roundValue').textContent = `${fa(state.treasure.length)} کارت${state.treasure.length ? ` · ارزش ${fa(total)}` : ''}`;
+  const last = state.treasure.at(-1);
+  $('lastDraw').className = `last-draw ${last ? 'last-card-shift' : 'empty'}`;
+  $('lastDraw').innerHTML = last ? cardMarkup(last) : '<span>هنوز کارتی رو نشده</span>';
+}
+function render() {
+  renderPlayers(); renderVault(); renderTreasure();
+  $('deckCount').textContent = $('drawDeckCount').textContent = fa(state.deck.length);
+  $('burnCount').textContent = $('burnCountFooter').textContent = fa(state.burn.length);
+  $('turnNo').textContent = fa(state.turn);
+  $('vaultTitle').textContent = state.active === 0 ? 'مخزن گنج شما' : `زمین ${state.players[0].name}`;
+  const canAct = !state.ended && !state.busy && activeIsHuman();
+  $('drawBtn').disabled = !canAct || state.deck.length === 0;
+  $('deckCard').disabled = $('drawBtn').disabled;
+  $('collectBtn').disabled = !canAct || (!state.treasure.length && !state.turnHadReveal);
+  if (state.ended) $('turnLabel').textContent = 'بازی تمام شد؛ امتیازها را ببین.';
+  else if (state.busy) $('turnLabel').textContent = state.players[state.active].human ? 'در حال اجرای قابلیت کارت…' : `نوبت ${state.players[state.active].name} است…`;
+  else if (activeIsHuman()) $('turnLabel').textContent = state.deck.length ? 'کارت بعدی را رو کن یا گنج را جمع‌آوری کن.' : 'دسته تمام شده؛ گنج این نوبت را جمع‌آوری کن.';
+  else $('turnLabel').textContent = `نوبت ${state.players[state.active].name} است.`;
+  $('statusHint').textContent = state.advanced ? 'انگشترهای همهٔ بازیکنان رو هستند و قابلیتشان تا پایان بازی فعال است.' : 'کارت‌های رو شدهٔ این نوبت برای همه قابل دیدن است.';
+}
+function modalOpen(title, html, locked = false) {
+  $('modalTitle').textContent = title; $('modalBody').innerHTML = html; state.modalLocked = locked;
+  $('closeModal').hidden = locked;
+  if (!$('modal').open) $('modal').showModal();
+}
+function modalClose(value = null) {
+  if (state.choiceResolver) { const resolve = state.choiceResolver; state.choiceResolver = null; resolve(value); }
+  state.modalLocked = false; $('closeModal').hidden = false;
+  if ($('modal').open) $('modal').close();
+}
+function ask(actorIndex, title, description, choices, botPicker = null, choiceRenderer = null) {
+  if (!choices.length) return Promise.resolve(null);
+  if (!state.players[actorIndex].human) {
+    return new Promise(resolve => setTimeout(() => resolve(choices[botPicker ? botPicker(choices) : 0] || null), 360));
+  }
+  state.pendingChoices = choices;
+  return new Promise(resolve => {
+    state.choiceResolver = resolve;
+    const body = `${description ? `<p>${description}</p>` : ''}<div class="choice-grid">${choices.map((choice, index) => `<button class="choice-btn" data-modal-choice="${index}">${choiceRenderer ? choiceRenderer(choice) : `<span><b>${escapeHtml(choice.label)}</b></span>`}</button>`).join('')}</div>`;
+    modalOpen(title, body, true);
+  });
+}
+function chooseBest(choices, scoreFn) {
+  if (!choices.length) return 0;
+  let bestIndex = 0, bestScore = -Infinity;
+  choices.forEach((choice, index) => { const value = scoreFn(choice); if (value > bestScore) { bestScore = value; bestIndex = index; } });
+  return bestIndex;
+}
+function cardChoiceMarkup(choice) { return `${cardMarkup(choice.card)}<span><b>${escapeHtml(choice.label)}</b><small>${escapeHtml(choice.sub || '')}</small></span>`; }
+function showNotice(title, html) {
+  if (!activeIsHuman()) return new Promise(resolve => setTimeout(resolve, 650));
+  state.pendingChoices = [true];
+  return new Promise(resolve => {
+    state.choiceResolver = resolve;
+    modalOpen(title, `${html}<div class="modal-actions"><button data-modal-choice="0">ادامه</button></div>`, true);
+  });
+}
+function addToBurn(cards) { state.burn.push(...cards); }
+function removeVaultCard(player, card) {
+  const index = player.vault.findIndex(item => item.uid === card.uid);
+  if (index >= 0) player.vault.splice(index, 1);
+}
+function tops(vault) { return CARD_TYPES.map(type => topCard(vault, type.id)).filter(Boolean); }
+function currentSequenceExtra(context) {
+  if (context?.sequence && context.sequence.remaining > 0) context.sequence.remaining--;
+}
+
+async function finishTurn(reason) {
+  if (state.ended) return;
+  const actor = state.active;
+  log(reason, actor);
+  state.treasure = []; state.turnHadReveal = false;
+  if (state.deck.length === 0) { finishGame(); return; }
+  state.active = (state.active + 1) % state.players.length;
+  state.turn++;
+  state.busy = false;
+  render();
+  if (!activeIsHuman()) { state.busy = true; render(); setTimeout(runBotTurn, 450); }
+}
+async function burnTurn(actor, incoming, reason = 'سوخت') {
+  const carpetAt = state.treasure.findIndex(card => card.type === 'carpet');
+  if (carpetAt >= 0) {
+    const saved = state.treasure.slice(0, carpetAt);
+    const lost = [...state.treasure.slice(carpetAt), incoming];
+    state.players[actor].vault.push(...saved);
+    addToBurn(lost);
+    log(`${reason}؛ فرش ${fa(saved.length)} کارت پیش از خودش را نگه داشت و ${fa(lost.length)} کارت سوخت.`, actor);
+    $('hint').textContent = `فرش ${fa(saved.length)} کارت پیش از خودش را نجات داد.`;
+  } else {
+    addToBurn([...state.treasure, incoming]);
+    log(`${reason}؛ ${fa(state.treasure.length + 1)} کارت این نوبت به سوخته‌ها رفت.`, actor);
+    $('hint').textContent = 'کارت تکراری بود؛ گنج این نوبت سوخت.';
+  }
+  state.treasure = [];
+  render();
+  await new Promise(resolve => setTimeout(resolve, 500));
+  await finishTurn('نوبت با سوختن تمام شد.');
+}
+async function putInTreasure(actor, card, context = {}) {
+  state.turnHadReveal = true;
+  if (state.treasure.some(current => current.type === card.type)) {
+    await burnTurn(actor, card, `با کارت تکراری «${typeInfo(card.type).name}»`);
+    return false;
+  }
+  state.treasure.push(card);
+  log(`${typeInfo(card.type).name} با ارزش ${fa(card.value)} رو شد.`, actor);
+  $('hint').textContent = `${typeInfo(card.type).name}: ${typeInfo(card.type).effect}`;
+  render();
+  await resolveAbility(actor, card, context);
+  return !state.ended && state.active === actor;
+}
+async function drawOne(actor, context = {}) {
+  if (state.ended || state.active !== actor || !state.deck.length) return false;
+  const card = state.deck.pop();
+  return putInTreasure(actor, card, context);
+}
+async function resolveAbility(actor, card, context = {}) {
+  if (state.ended || state.active !== actor) return;
+  const ring = state.players[actor].ring;
+  if (card.type === 'snake' && ring === 'snake-charmer') {
+    const i = state.treasure.findIndex(item => item.uid === card.uid);
+    if (i >= 0) state.treasure.splice(i, 1);
+    state.players[actor].vault.push(card);
+    log('انگشتر مارگیر مار را به زمین بازیکن برد و دو کارت اجباری را لغو کرد.', actor);
+    render(); return;
+  }
+  if (card.type === 'astrolabe') {
+    if (state.advanced && ring === 'fortune-teller' && state.deck.length) {
+      const seen = state.deck.slice(-3).reverse();
+      await showNotice('طالع‌بین', `<p>سه کارت بالای دسته را دیدی. ترتیبشان حفظ می‌شود و روی دسته برمی‌گردند.</p><div class="choice-grid">${seen.map(item => `<div>${cardMarkup(item)}</div>`).join('')}</div>`);
+    }
+    if (!state.deck.length) return;
+    const top = state.deck.at(-1);
+    const choices = [
+      { value: 'draw', label: 'رو کردن کارت بالا', card: top },
+      { value: 'collect', label: 'جمع‌آوری گنج' }
+    ];
+    const choice = await ask(actor, 'اسطرلاب', 'کارت روی دسته را دیدی. آن را رو می‌کنی یا نوبت را تمام می‌کنی؟', choices,
+      list => chooseBest(list, item => item.value === 'collect' && willBust(top) ? 2 : item.value === 'draw' ? 1 : 0),
+      item => item.card ? cardChoiceMarkup({card:item.card,label:item.label,sub:'کارت روی دسته'}) : `<span><b>${item.label}</b><small>گنج‌های این نوبت را به زمین خودت ببر</small></span>`);
+    if (!choice) return;
+    if (choice.value === 'collect') await collectTurn(actor);
+    else { currentSequenceExtra(context); await drawOne(actor, context); }
+    return;
+  }
+  if (card.type === 'pistol') { await pistol(actor); return; }
+  if (card.type === 'dagger') { await dagger(actor, context); return; }
+  if (card.type === 'snake') {
+    const sequence = { remaining: 2 };
+    while (sequence.remaining > 0 && state.active === actor && !state.ended && state.deck.length) {
+      sequence.remaining--;
+      const active = await drawOne(actor, { sequence });
+      if (!active) break;
+    }
+    return;
+  }
+  if (card.type === 'horseshoe') { await horseshoe(actor, context); return; }
+  if (card.type === 'map') { await mapAbility(actor, context); }
+}
+function willBust(card) { return !!card && state.treasure.some(item => item.type === card.type); }
+function rivalTopChoices(actor, predicate = () => true) {
+  const result = [];
+  state.players.forEach((player, index) => {
+    if (index === actor) return;
+    tops(player.vault).forEach(card => { if (predicate(card, player, index)) result.push({ playerIndex: index, card, label: player.name, sub: `${typeInfo(card.type).name} · ${fa(card.value)}` }); });
+  });
+  return result;
+}
+function botTargetIndex(choices, actor, mode) {
+  if (!choices.length) return 0;
+  return chooseBest(choices, choice => {
+    const lead = score(state.players[choice.playerIndex], true) - score(state.players[actor], true);
+    return (mode === 'steal' ? choice.card.value * 2 : choice.card.value) + Math.max(-10, lead / 8);
+  });
+}
+async function pistol(actor) {
+  const choices = rivalTopChoices(actor);
+  if (!choices.length) { log('تپانچه رو شد، اما هیچ بازیکن دیگری کارت قابل برداشتن نداشت.', actor); return; }
+  const choice = await ask(actor, 'تپانچه', 'کارت روییِ یکی از نمادها را از زمین یک بازیکن دیگر انتخاب کن تا بسوزد.', choices,
+    list => botTargetIndex(list, actor, 'burn'), item => cardChoiceMarkup(item));
+  if (!choice) return;
+  const target = state.players[choice.playerIndex];
+  removeVaultCard(target, choice.card);
+  if (state.advanced && state.players[actor].ring === 'strongman') {
+    state.players[actor].vault.push(choice.card);
+    log(`زورگیر کارت ${typeInfo(choice.card.type).name} را از زمین ${target.name} به زمین خود برد.`, actor);
+  } else {
+    state.burn.push(choice.card);
+    log(`تپانچه کارت ${typeInfo(choice.card.type).name} را از زمین ${target.name} سوزاند.`, actor);
+  }
+  render();
+}
+async function dagger(actor, context) {
+  const hasDaggerRing = state.advanced && state.players[actor].ring === 'dagger-master';
+  const choices = rivalTopChoices(actor, card => hasDaggerRing || !state.players[actor].vault.some(item => item.type === card.type));
+  if (!choices.length) { log('خنجر رو شد، اما کارت مجازی برای دزدیدن وجود نداشت.', actor); return; }
+  const choice = await ask(actor, 'خنجر', hasDaggerRing ? 'یک کارت رویی از هر نماد و هر بازیکن دیگری بدزد.' : 'نمادی را انتخاب کن که در زمین خودت نداری؛ کارت رویی آن دزدیده می‌شود.', choices,
+    list => botTargetIndex(list, actor, 'steal'), item => cardChoiceMarkup(item));
+  if (!choice) return;
+  removeVaultCard(state.players[choice.playerIndex], choice.card);
+  log(`کارت ${typeInfo(choice.card.type).name} از زمین ${state.players[choice.playerIndex].name} دزدیده شد.`, actor);
+  currentSequenceExtra(context);
+  await putInTreasure(actor, choice.card, context);
+}
+async function horseshoe(actor, context) {
+  const player = state.players[actor];
+  const count = state.advanced && player.ring === 'trickster' ? 2 : 1;
+  for (let n = 0; n < count && state.active === actor && !state.ended; n++) {
+    const choices = tops(player.vault).map(card => ({ card, label: typeInfo(card.type).name, sub: `ارزش ${fa(card.value)}` }));
+    if (!choices.length) { log('نعل رو شد، اما کارتی در زمین بازیکن نبود.', actor); return; }
+    const choice = await ask(actor, count === 2 ? 'رند و نعل' : 'نعل', count === 2 ? 'دو کارت از زمین خودت انتخاب کن؛ قابلیت هر دو اجرا می‌شود.' : 'یک کارت رویی از زمین خودت انتخاب کن تا قابلیت آن اجرا شود.', choices,
+      list => chooseBest(list, item => item.card.value), item => cardChoiceMarkup(item));
+    if (!choice) return;
+    removeVaultCard(player, choice.card);
+    log(`کارت ${typeInfo(choice.card.type).name} از زمین خودت به منطقهٔ گنج آمد.`, actor);
+    currentSequenceExtra(context);
+    const alive = await putInTreasure(actor, choice.card, context);
+    if (!alive) return;
+  }
+}
+async function mapAbility(actor, context) {
+  if (!state.burn.length) { log('نقشه رو شد، اما کارت سوخته‌ای برای انتخاب وجود نداشت.', actor); return; }
+  const options = shuffle(state.burn).slice(0, Math.min(3, state.burn.length));
+  const choices = options.map(card => ({ card, label: typeInfo(card.type).name, sub: `ارزش ${fa(card.value)}` }));
+  const choice = await ask(actor, 'نقشه', 'یک کارت از میان کارت‌های سوخته را انتخاب کن و در منطقهٔ گنج بازی کن.', choices,
+    list => chooseBest(list, item => state.treasure.some(card => card.type === item.card.type) ? -100 + item.card.value : item.card.value), item => cardChoiceMarkup(item));
+  if (!choice) return;
+  removeVaultCard({ vault: state.burn }, choice.card);
+  currentSequenceExtra(context);
+  await putInTreasure(actor, choice.card, context);
+}
+async function collectTurn(actor) {
+  if (state.active !== actor || (!state.treasure.length && !state.turnHadReveal) || state.ended) return;
+  const collected = [...state.treasure];
+  const hasPair = collected.some(card => card.type === 'key') && collected.some(card => card.type === 'chest');
+  state.players[actor].vault.push(...collected);
+  let bonusCount = 0;
+  if (hasPair && state.burn.length) {
+    const multiplier = state.advanced && state.players[actor].ring === 'treasure-lover' ? 2 : 1;
+    bonusCount = Math.min(state.burn.length, collected.length * multiplier);
+    const bonus = shuffle(state.burn).slice(0, bonusCount);
+    const used = new Set(bonus.map(card => card.uid));
+    state.burn = state.burn.filter(card => !used.has(card.uid));
+    state.players[actor].vault.push(...bonus);
+  }
+  $('hint').textContent = hasPair ? `کلید و صندوقچه جفت شدند؛ ${fa(bonusCount)} کارت سوخته به زمین رفت.` : `${fa(collected.length)} کارت به مخزن ${state.players[actor].name} اضافه شد.`;
+  log(`${fa(collected.length)} کارت جمع‌آوری شد${hasPair ? `؛ ${fa(bonusCount)} کارت پاداش کلید و صندوقچه هم گرفته شد` : ''}.`, actor);
+  state.treasure = [];
+  render();
+  await new Promise(resolve => setTimeout(resolve, 450));
+  await finishTurn('نوبت با جمع‌آوری گنج تمام شد.');
+}
+function riskOfBust() {
+  if (!state.deck.length || !state.treasure.length) return 0;
+  const types = new Set(state.treasure.map(card => card.type));
+  const count = state.deck.filter(card => types.has(card.type)).length;
+  return count / state.deck.length;
+}
+function botShouldCollect(actor) {
+  if (!state.treasure.length) return false;
+  if (!state.deck.length) return true;
+  const risk = riskOfBust();
+  const current = state.treasure.length;
+  const threshold = current >= 5 ? 0.72 : current >= 3 ? 0.43 : current >= 2 ? 0.25 : 0.12;
+  const valuable = state.treasure.reduce((sum, card) => sum + (topCard(state.players[actor].vault, card.type)?.value >= card.value ? 0 : card.value), 0);
+  return risk >= threshold || (current >= 3 && valuable >= 15) || current >= 7;
+}
+async function runBotTurn() {
+  const actor = state.active;
+  if (state.ended || state.players[actor].human) { state.busy = false; render(); return; }
+  let guard = 0;
+  while (!state.ended && state.active === actor && guard++ < 80) {
+    if (!state.deck.length || botShouldCollect(actor)) {
+      if (state.treasure.length) await collectTurn(actor);
+      else await finishTurn('نوبت تمام شد.');
+      return;
+    }
+    await new Promise(resolve => setTimeout(resolve, 550));
+    if (state.active !== actor || state.ended) return;
+    await drawOne(actor);
+  }
+  if (!state.ended && state.active === actor) {
+    if (state.treasure.length) await collectTurn(actor); else await finishTurn('نوبت تمام شد.');
+  }
+}
+function openHelp() {
+  const cards = CARD_TYPES.map(type => `<li><b>${type.name}:</b> ${type.effect}</li>`).join('');
+  const rings = RINGS.map(ring => `<li><b>${ring.name}:</b> ${ring.text}</li>`).join('');
+  modalOpen('آموزش زیرخاکی', `<p>در نوبت خود کارت زیرخاکی رو کن. اگر نماد آن با کارت دیگری در گنج این نوبت یکی نباشد، قابلیت کارت اجرا می‌شود و می‌توانی ادامه بدهی یا گنج را جمع‌آوری کنی.</p><ul><li>با رو شدن نماد تکراری، نوبت می‌سوزد و کارت‌های گنج به دستهٔ سوخته‌ها می‌روند.</li><li>اگر فرش در گنج باشد، کارت‌های پیش از فرش به زمینت می‌روند و فرش و کارت‌های بعدش می‌سوزند.</li><li>جمع‌آوری، تمام کارت‌های گنج این نوبت را به زمینت منتقل می‌کند. زمین همهٔ بازیکنان برای دیگران قابل دیدن است.</li><li>از هر نماد، بالاترین ارزش در امتیاز حساب می‌شود؛ ارزش سکه ۴ تا ۹ و بقیه کارت‌ها ۲ تا ۷ است.</li><li>اگر کلید و صندوقچه را با هم جمع کنی، به تعداد کارت‌های جمع‌شده از سوخته‌ها کارت می‌گیری.</li></ul><h3>قابلیت کارت‌ها</h3><ul>${cards}</ul>${state.advanced ? `<h3>انگشترهای حالت پیشرفته</h3><ul>${rings}</ul>` : '<p>حالت پیشرفته، انگشترهای ویژه را در طول بازی فعال می‌کند.</p>'}`);
+}
+function openHistory() {
+  const saved = JSON.parse(localStorage.getItem('zk-history') || '[]');
+  const rows = state.history.map(item => `<div class="history-item"><b>نوبت ${fa(item.turn)} · ${escapeHtml(item.player)}</b><br>${escapeHtml(item.text)}</div>`).join('');
+  const games = saved.slice(0, 8).map(game => `<div class="history-item"><b>${new Date(game.date).toLocaleDateString('fa-IR')} · ${escapeHtml(game.winners.join('، '))}</b><br>امتیاز: ${game.scores.map(row => `${escapeHtml(row.name)} ${fa(row.score)}`).join(' · ')}</div>`).join('');
+  modalOpen('سابقهٔ بازی', `${state.history.length ? `<h3>بازی جاری</h3>${rows}` : '<p>هنوز حرکتی در این بازی ثبت نشده است.</p>'}${games ? `<h3>بازی‌های پایان‌یافته</h3>${games}` : ''}`);
+}
+function openScores() {
+  const rows = state.players.map(player => `<tr><td>${faName(player)}</td><td>${fa(score(player, state.ended))}</td><td>${fa(player.vault.length)}</td><td>${player.ring ? ringInfo(player.ring).name : '—'}</td></tr>`).join('');
+  modalOpen('امتیازها', `<table class="score-table"><thead><tr><th>بازیکن</th><th>امتیاز</th><th>کارت زمین</th><th>انگشتر</th></tr></thead><tbody>${rows}</tbody></table><p>امتیاز هر نماد، فقط از روی بالاترین کارت آن نماد حساب می‌شود.</p>`);
+}
+function openPlayerVault(index) {
+  const player = state.players[index];
+  if (!player) return;
+  const groups = CARD_TYPES.map(type => ({ type, cards: player.vault.filter(card => card.type === type.id).sort((a,b) => a.value-b.value) })).filter(group => group.cards.length);
+  const cards = groups.length ? groups.map(group => `<section class="public-vault-group"><b>${group.type.name}</b><div class="card-row">${group.cards.map(card => cardMarkup(card, card.uid === topCard(player.vault, group.type.id)?.uid ? 'vault-card' : 'vault-card lower')).join('')}</div></section>`).join('') : '<p>هنوز کارتی در زمین این بازیکن نیست.</p>';
+  const ring = player.ring ? ringInfo(player.ring) : null;
+  modalOpen(`زمین ${escapeHtml(player.name)}`, `${ring ? `<div class="ring-choice"><img src="assets/rings/${ring.id}.webp" alt="انگشتر ${ring.name}"><div><b>انگشتر ${ring.name}</b><p>${ring.text}</p></div></div>` : ''}${cards}<p>امتیاز فعلی: ${fa(score(player, state.ended))} · تعداد کارت‌ها: ${fa(player.vault.length)}</p>`);
+}
+function showBurnPile() {
+  const sorted = [...state.burn].sort((a,b) => CARD_TYPES.findIndex(t=>t.id===a.type)-CARD_TYPES.findIndex(t=>t.id===b.type) || a.value-b.value);
+  modalOpen('دستهٔ سوخته‌ها', sorted.length ? `<p>${fa(sorted.length)} کارت در این دسته است.</p><div class="choice-grid">${sorted.map(card=>cardMarkup(card)).join('')}</div>` : '<p>دستهٔ سوخته‌ها خالی است.</p>');
+}
+function persistGame(result) {
+  const saved = JSON.parse(localStorage.getItem('zk-history') || '[]');
+  saved.unshift({ date: new Date().toISOString(), scores: result.scores, winners: result.winners, advanced: state.advanced, turns: state.turn, log: state.history.slice(0, 100) });
+  localStorage.setItem('zk-history', JSON.stringify(saved.slice(0, 20)));
+}
+function finishGame() {
+  state.ended = true; state.busy = false;
+  const rows = state.players.map(player => ({ name: player.name, score: score(player, true), cards: player.vault.length, ring: player.ring }));
+  const bestScore = Math.max(...rows.map(row => row.score));
+  const tied = rows.filter(row => row.score === bestScore);
+  const mostCards = Math.max(...tied.map(row => row.cards));
+  const winners = tied.filter(row => row.cards === mostCards).map(row => row.name);
+  const result = { scores: rows, winners };
+  log(`بازی پایان یافت؛ ${winners.join('، ')} برنده شد${winners.length > 1 ? 'ند' : ''}.`, state.active);
+  persistGame(result);
+  render();
+  const body = `<p class="winner-banner">${escapeHtml(winners.join('، '))} ${winners.length > 1 ? 'برنده شدند' : 'برنده شد'}!</p><table class="score-table"><thead><tr><th>بازیکن</th><th>امتیاز</th><th>کارت‌ها</th><th>پاداش</th></tr></thead><tbody>${rows.map(row => `<tr><td>${escapeHtml(row.name)}</td><td>${fa(row.score)}</td><td>${fa(row.cards)}</td><td>${row.ring && ['goldsmith','map-reader'].includes(row.ring) ? '+۵' : '—'}</td></tr>`).join('')}</tbody></table><p>در تساوی امتیاز، بازیکنی که کارت‌های بیشتری دارد برنده است؛ اگر باز هم مساوی باشند، همه برنده‌اند.</p><div class="modal-actions"><button data-modal-action="restart">بازی دوباره</button><button class="secondary" data-modal-action="back">بازگشت به منو</button></div>`;
+  modalOpen('پایان بازی', body);
+}
+function beginTimer() {
+  state.startTime = Date.now(); clearInterval(state.timer);
+  state.timer = setInterval(() => {
+    const seconds = Math.floor((Date.now() - state.startTime) / 1000);
+    $('timer').textContent = `${fa(String(Math.floor(seconds / 60)).padStart(2, '0'))}:${fa(String(seconds % 60).padStart(2, '0'))}`;
+  }, 1000);
+}
+function beginGame() {
+  render(); beginTimer();
+  $('hint').textContent = state.advanced ? 'همهٔ انگشترها رو هستند؛ قابلیت هرکدام تا پایان بازی فعال است.' : 'ریسک با توست؛ هر کارت تازه می‌تواند گنج یا خطر باشد.';
+  log('بازی آغاز شد.');
+  if (!activeIsHuman()) { state.busy = true; render(); setTimeout(runBotTurn, 650); }
+}
+async function chooseRings() {
+  const available = shuffle(RINGS.map(ring => ring.id));
+  const deals = [];
+  for (let i = 0; i < state.players.length; i++) deals.push(available.splice(0, 2));
+  for (let i = 1; i < state.players.length; i++) state.players[i].ring = deals[i][Math.floor(Math.random() * deals[i].length)];
+  state.players[0].ring = deals[0][0];
+  state.active = Math.floor(Math.random() * state.players.length);
+  state.mode = 'advanced';
+  const options = deals[0].map(id => ({ value:id, ring:ringInfo(id) }));
+  const selected = await ask(0, 'انتخاب انگشتر', 'دو انگشتر به تو رسیده؛ یکی را انتخاب کن. قابلیت انگشتر انتخابی تا پایان بازی فعال می‌ماند.', options, null,
+    item => `<img src="assets/rings/${item.ring.id}.webp" alt="انگشتر ${item.ring.name}"><span><b>${item.ring.name}</b><small>${item.ring.text}</small></span>`);
+  if (!selected) state.players[0].ring = options[0].value;
+  else state.players[0].ring = selected.value;
+  log(`انگشترهای بازی انتخاب شدند: ${state.players.map(player => `${player.name} — ${ringInfo(player.ring).name}`).join('، ')}.`);
+  beginGame();
+}
+function startNewGame() {
+  clearInterval(state.timer); idCounter = 0;
+  state.players.forEach(player => { player.vault = []; player.ring = null; });
+  state.history = []; state.treasure = []; state.ended = false; state.busy = false; state.turn = 1;
+  state.turnHadReveal = false;
+  newDeck(); state.active = Math.floor(Math.random() * state.players.length);
+  if (state.advanced) chooseRings(); else beginGame();
+}
+function navigateBack() {
+  clearInterval(state.timer);
+  if (window.parent !== window) window.parent.postMessage({ type: 'zir-khaki:back' }, location.origin);
+  else location.href = '../../index.html';
+}
+
+$('drawBtn').addEventListener('click', async () => { if (!activeIsHuman() || state.busy || state.ended) return; state.busy = true; render(); await drawOne(state.active); if (!state.ended && activeIsHuman()) { state.busy = false; render(); } });
+$('deckCard').addEventListener('click', () => $('drawBtn').click());
+$('collectBtn').addEventListener('click', async () => { if (!activeIsHuman() || state.busy || state.ended) return; state.busy = true; render(); await collectTurn(state.active); });
+$('helpBtn').addEventListener('click', openHelp);
+$('historyBtn').addEventListener('click', openHistory);
+$('scoresBtn').addEventListener('click', openScores);
+$('burnDeck').addEventListener('click', showBurnPile);
+$('backBtn').addEventListener('click', navigateBack);
+$('players').addEventListener('click', event => { const card = event.target.closest('[data-player-vault]'); if (card) openPlayerVault(Number(card.dataset.playerVault)); });
+$('closeModal').addEventListener('click', () => modalClose());
+$('modal').addEventListener('click', event => { if (event.target === $('modal') && !state.modalLocked) modalClose(); });
+$('modal').addEventListener('cancel', event => { if (state.modalLocked) event.preventDefault(); else modalClose(); });
+$('modalBody').addEventListener('click', event => {
+  const choice = event.target.closest('[data-modal-choice]');
+  if (choice && state.choiceResolver) { const index = Number(choice.dataset.modalChoice); const options = state.pendingChoices || []; const selected = options[index]; modalClose(selected); return; }
+  const action = event.target.closest('[data-modal-action]');
+  if (action?.dataset.modalAction === 'restart') { modalClose(); startNewGame(); }
+  if (action?.dataset.modalAction === 'back') { modalClose(); navigateBack(); }
+});
+$('modal').addEventListener('close', () => { state.modalLocked = false; $('closeModal').hidden = false; });
+
+newDeck();
+state.active = Math.floor(Math.random() * state.players.length);
+$('modeLabel').textContent = state.advanced ? 'حالت پیشرفته' : 'حالت پایه';
+if (state.advanced) chooseRings(); else beginGame();
