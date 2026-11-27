@@ -1731,7 +1731,7 @@ if(document.body){document.body.append(pn,cb);render();setTimeout(render,4000);s
 
 <script id="mrJackStageEntry">
 (function(){
-  var code='',link=null,lastView=null,roomWrap=null,frame=null,menu=null,roomBox=null,joining=false;
+  var code='',link=null,lastView=null,roomWrap=null,frame=null,cpuFrame=null,menu=null,roomBox=null,joining=false,isRoomHost=false,creatingRoom=false;
   function profile(){return window.__mbProfile?window.__mbProfile():{name:'بازیکن',avatar:-1};}
   function call(name,args){if(!window.__mbCall)return Promise.reject(new Error('لطفاً دوباره وارد حساب شو'));return window.__mbCall(name,args||{});}
   function ensure(){
@@ -1742,7 +1742,7 @@ if(document.body){document.body.append(pn,cb);render();setTimeout(render,4000);s
     roomWrap.hidden=false;return roomWrap;
   }
   function toast(msg){var n=document.createElement('div');n.textContent=msg;n.style.cssText='position:fixed;z-index:2147483600;bottom:24px;left:50%;transform:translateX(-50%);background:#171b20;color:#f4dfa8;border:1px solid #c79e4b;padding:10px 16px;border-radius:13px';document.body.appendChild(n);setTimeout(function(){n.remove()},2500);}
-  function hideEntryMenu(){if(!menu)return;if(menu.id==='mini'){menu.hidden=true;menu.innerHTML='';menu.onclick=null;}else menu.remove();menu=null;}
+  function hideEntryMenu(){if(!menu)return;if(menu.id==='mini'){menu.hidden=true;menu.innerHTML='';menu.onclick=null;menu.onkeydown=null;}else menu.remove();menu=null;}
   function showMenu(){
     var mini=document.getElementById('mini');if(!mini)return;
     if(roomWrap)roomWrap.hidden=true;
@@ -1751,19 +1751,36 @@ if(document.body){document.body.append(pn,cb);render();setTimeout(render,4000);s
     menu.onclick=function(e){var b=e.target.closest('[data-mj]');if(!b)return;var a=b.dataset.mj;if(a==='cpu'){hideEntryMenu();openCpu();}else if(a==='create')createRoom();else if(a==='join'){var input=menu.querySelector('#mrJackJoinCode'),c=String(input&&input.value||'').replace(/\D/g,'');if(c.length===5)connect(c);else{toast('کد پنج‌رقمی اتاق را وارد کن');input&&input.focus();}}else if(a==='resume'){var c=localStorage.getItem('mb_mrjack_room');if(c)connect(c);else toast('اتاق قبلی پیدا نشد');}else if(a==='close'){hideEntryMenu();if(roomWrap)roomWrap.hidden=true;}};
     menu.onkeydown=function(e){if(e.key==='Enter'&&e.target.id==='mrJackJoinCode'){e.preventDefault();var b=menu.querySelector('[data-mj="join"]');b&&b.click();}};
   }
-  function openCpu(){hideEntryMenu();var old=document.getElementById('mrJackOverlay');if(old)old.remove();var name=encodeURIComponent(profile().name||'بازیکن'),w=document.createElement('div');w.id='mrJackOverlay';w.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0c1115';w.innerHTML='<iframe title="مستر جک لندن" src="games/mr-jack/index.html?player='+name+'" style="display:block;width:100%;height:100%;height:100dvh;border:0"></iframe>';document.body.appendChild(w);}
-  function createRoom(){var acct=profile(),name=acct.name||'میزبان',av=typeof acct.avatar==='number'?acct.avatar:-1;toast('در حال ساخت اتاق…');call('mrjack_create',{p_name:name,p_av:av}).then(function(r){if(!r||!r.ok)throw Error(r&&r.why||'ساخت اتاق ناموفق بود');if(r.rejoin)return connect(String(r.code));return call('mb_grp_start',{p_game:'mrjack',p_code:String(r.code)}).catch(function(){return null}).then(function(){connect(String(r.code));});}).catch(function(e){toast(e.message||'ساخت اتاق ناموفق بود');});}
-  function connect(c){if(!/^\d{5}$/.test(c)){toast('کد پنج‌رقمی را درست وارد کن');return;}if(!window.__mbOnlineJoin){toast('اتصال آنلاین آماده نیست');return;}code=c;localStorage.setItem('mb_mrjack_room',code);ensure();hideEntryMenu();roomBox.style.display='grid';roomBox.querySelector('#mrJackRoomCode').textContent=code;roomBox.querySelector('#mrJackLobbyText').textContent='در حال اتصال به اتاق…';roomBox.querySelector('#mrJackStart').style.display='none';joining=true;
+  function showRoomLobby(status,names,host){
+    var mini=document.getElementById('mini');if(!mini)return;
+    if(roomWrap)roomWrap.hidden=true;
+    if(roomBox)roomBox.style.display='none';
+    menu=mini;menu.hidden=false;menu.dir='rtl';
+    var hasCode=/^\d{5}$/.test(code);
+    menu.innerHTML='<div class="hb-in gm"><div class="mg-top"><h2>اتاق مستر جک</h2><button class="btn sm" data-mj="leave">بازگشت</button></div><div class="hb-s" id="mrJackLobbyText"></div><div class="mg-r"><input class="inp code" id="mrJackLobbyCode" readonly dir="ltr"><button class="btn" data-mj="copy">کپی کد</button></div><div class="mg-bd" style="direction:rtl;display:grid;gap:8px"><strong style="color:var(--ember)">بازیکنان اتاق</strong><div id="mrJackNames" style="display:grid;gap:6px"></div></div><div class="mg-r"><button class="btn big primary" data-mj="start" style="display:none">شروع بازی</button><button class="btn big primary" data-mj="retry" style="display:none">تلاش دوباره</button></div></div>';
+    menu.querySelector('#mrJackLobbyText').textContent=status||'در انتظار اتصال…';
+    menu.querySelector('#mrJackLobbyCode').value=hasCode?code:'—';
+    var list=menu.querySelector('#mrJackNames'),arr=Array.isArray(names)?names:[];
+    if(arr.length){arr.forEach(function(n,i){var row=document.createElement('div');row.className='hb-s';row.style.cssText='margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);text-align:right';row.textContent=n?'بازیکن '+(i+1)+' · '+n:'بازیکن '+(i+1)+' · در انتظار ورود';list.appendChild(row);});}
+    else {var row=document.createElement('div');row.className='hb-s';row.style.margin='0';row.textContent='هنوز بازیکن دیگری وارد اتاق نشده است.';list.appendChild(row);}
+    var start=menu.querySelector('[data-mj="start"]'),retry=menu.querySelector('[data-mj="retry"]');
+    start.style.display=host?'':'none';retry.style.display=hasCode||creatingRoom?'none':'';
+    menu.onclick=function(e){var b=e.target.closest('[data-mj]');if(!b)return;var a=b.dataset.mj;if(a==='start'){if(link)link.send({t:'svstart'});}else if(a==='copy'){if(!hasCode)return;try{navigator.clipboard.writeText(code).then(function(){toast('کد اتاق کپی شد');},function(){toast('کد اتاق: '+code);});}catch(_){toast('کد اتاق: '+code);}}else if(a==='retry'){createRoom();}else if(a==='leave'){if(code)call('mrjack_leave',{p_code:code}).catch(function(){});if(link){link.close();link=null;}code='';isRoomHost=false;localStorage.removeItem('mb_mrjack_room');if(roomWrap)roomWrap.hidden=true;showMenu();}};
+    menu.onkeydown=null;
+  }
+  function openCpu(){hideEntryMenu();var old=document.getElementById('mrJackCpuOverlay');if(old)old.remove();var name=encodeURIComponent(profile().name||'بازیکن'),w=document.createElement('div');w.id='mrJackCpuOverlay';w.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0c1115';w.innerHTML='<iframe title="مستر جک لندن" src="games/mr-jack/index.html?player='+name+'" style="display:block;width:100%;height:100%;height:100dvh;border:0"></iframe>';document.body.appendChild(w);cpuFrame=w.querySelector('iframe');}
+  function createRoom(){code='';creatingRoom=true;showRoomLobby('در حال ساخت اتاق…',[],false);var acct=profile(),name=acct.name||'میزبان',av=typeof acct.avatar==='number'?acct.avatar:-1;call('mrjack_create',{p_name:name,p_av:av}).then(function(r){if(!r||!r.ok)throw Error(r&&r.why||'ساخت اتاق ناموفق بود');if(r.rejoin)return connect(String(r.code));return call('mb_grp_start',{p_game:'mrjack',p_code:String(r.code)}).catch(function(){return null}).then(function(){connect(String(r.code));});}).catch(function(e){code='';creatingRoom=false;showRoomLobby((e.message||'ساخت اتاق ناموفق بود')+' · برای تلاش دوباره دکمه را بزن',[],false);});}
+  function connect(c){if(!/^\d{5}$/.test(c)){toast('کد پنج‌رقمی را درست وارد کن');return;}if(!window.__mbOnlineJoin){toast('اتصال آنلاین آماده نیست');return;}code=c;creatingRoom=false;localStorage.setItem('mb_mrjack_room',code);ensure();roomWrap.hidden=true;isRoomHost=false;showRoomLobby('در حال اتصال به اتاق…',[],false);joining=true;
     if(link)link.close();link=null;
-    function onMessage(msg){if(!msg)return;if(msg.t==='no'||msg.t==='svx'||msg.t==='bye'){roomBox.querySelector('#mrJackLobbyText').textContent=msg.why||'اتصال اتاق قطع شد';toast(msg.why||'اتصال اتاق قطع شد');return;}if(msg.t==='lob'){joining=false;roomBox.style.display='grid';roomBox.querySelector('#mrJackLobbyText').textContent=msg.host?'با ورود حریف، بازی را شروع کن.':'منتظر شروع بازی توسط میزبان…';roomBox.querySelector('#mrJackNames').innerHTML=(msg.names||[]).map(function(n,i){return n?('بازیکن '+(i+1)+': '+n):('جایگاه '+(i+1)+': خالی');}).join('<br>');roomBox.querySelector('#mrJackStart').style.display=msg.host?'inline-block':'none';}
-      if(msg.t==='st'){lastView=msg;roomBox.style.display='none';roomWrap.hidden=false;frame.contentWindow.postMessage({type:'mrjack:state',view:msg},location.origin);}
+    function onMessage(msg){if(!msg)return;if(msg.t==='no'||msg.t==='svx'||msg.t==='bye'){showRoomLobby(msg.why||'اتصال اتاق قطع شد',[],isRoomHost);toast(msg.why||'اتصال اتاق قطع شد');return;}if(msg.t==='lob'){joining=false;isRoomHost=!!msg.host;showRoomLobby(msg.host?'اتاق آماده است؛ حریف را دعوت کن و پس از پیوستن شروع کن.':'به اتاق پیوستی؛ منتظر شروع بازی توسط میزبان بمان.',msg.names||[],isRoomHost);}
+      if(msg.t==='st'){lastView=msg;hideEntryMenu();roomWrap.hidden=false;if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:'mrjack:state',view:msg},location.origin);}
     }
-    window.__mbOnlineJoin(code,function(l){link=l;l.onmessage=onMessage;l.onclose=function(){if(link===l){link=null;roomBox.querySelector('#mrJackLobbyText').textContent='اتصال قطع شد؛ برای بازگشت دوباره وصل شو.';}};},function(){roomBox.querySelector('#mrJackLobbyText').textContent='اتصال ناموفق بود';toast('ورود به اتاق ممکن نشد');});
+    window.__mbOnlineJoin(code,function(l){link=l;l.onmessage=onMessage;l.onclose=function(){if(link===l){link=null;showRoomLobby('اتصال قطع شد؛ کد اتاق را نگه دار و دوباره وصل شو.',[],isRoomHost);}};},function(){showRoomLobby('اتصال ناموفق بود؛ دوباره تلاش کن.',[],isRoomHost);toast('ورود به اتاق ممکن نشد');});
   }
   function joinGroup(c){connect(String(c||''));}
   function resume(){if(!code)return;var wrap=document.getElementById('mrJackOverlay');if(wrap)wrap.hidden=false;if(!link&&code)connect(code);else if(lastView&&frame)frame.contentWindow.postMessage({type:'mrjack:state',view:lastView},location.origin);}
   document.addEventListener('click',function(e){var tile=e.target.closest('#hub [data-hg="mrjack"]');if(!tile)return;e.preventDefault();e.stopImmediatePropagation();var old=document.getElementById('mrJackOverlay');if(old&&old.hidden&&code){resume();return;}showMenu();},true);
-  window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data)return;var d=e.data;if(d.type==='mrjack:ready'&&e.source===frame?.contentWindow){if(lastView)frame.contentWindow.postMessage({type:'mrjack:state',view:lastView},location.origin);return;}if(e.source!==frame?.contentWindow)return;
+  window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data)return;var d=e.data;if(d.type==='mrjack:back'&&cpuFrame&&e.source===cpuFrame.contentWindow){var cpu=document.getElementById('mrJackCpuOverlay');if(cpu)cpu.remove();cpuFrame=null;showMenu();return;}if(d.type==='mrjack:ready'&&e.source===frame?.contentWindow){if(lastView)frame.contentWindow.postMessage({type:'mrjack:state',view:lastView},location.origin);return;}if(e.source!==frame?.contentWindow)return;
     if(d.type==='mrjack:action'&&link){link.send({t:'mrjack',m:d.action});return;}
     if(d.type==='mrjack:report'){if(d.report)lastView=lastView||null;return;}
     if(d.type==='mrjack:back'){if(code)call('mrjack_leave',{p_code:code}).catch(function(){});if(link){link.close();link=null;}roomWrap.hidden=true;localStorage.setItem('mb_mrjack_room',code||'');toast('بازی ذخیره است؛ از کارت مستر جک برگرد.');}
