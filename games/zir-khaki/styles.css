@@ -240,3 +240,20 @@
 .player-vault-empty{font-size:9px}
 .player-headline .player-state{font-size:clamp(7px,1.05vw,9px)}
 @media(max-width:650px){.player-ring{right:2px;bottom:2px;width:14px;height:14px}.player-headline .player-state{font-size:7px}.player-vault-empty{font-size:8px}}
+
+/* Supplied Zir Khaki backgrounds and mode-specific title plaques. */
+body:before{background-image:url('design/zirekhaki-mobile.webp');background-position:center center;background-size:cover;background-repeat:no-repeat;filter:brightness(.76) saturate(1.08)}
+body:after{background:linear-gradient(180deg,#07122520,#0712253f 55%,#07122568)}
+.title-plaque{width:min(44vw,220px);height:58px;aspect-ratio:auto}
+.title-plaque>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.title-plaque small{display:none}
+@media(min-width:760px) and (orientation:landscape){
+ body:before{background-image:url('design/zirekhaki-desktop.webp');background-position:center center;background-size:cover;background-repeat:no-repeat;filter:brightness(.72) saturate(1.06)}
+ .title-plaque{width:min(28vw,300px);height:100px}
+ .topbar{min-height:100px}
+}
+@media(max-width:650px){
+ body:before{background-image:url('design/zirekhaki-mobile.webp');background-position:center center;background-size:cover;background-repeat:no-repeat;filter:brightness(.76) saturate(1.08)}
+ .title-plaque{width:min(47vw,185px);height:52px;aspect-ratio:auto}
+ .title-plaque>img{object-fit:contain}
+}

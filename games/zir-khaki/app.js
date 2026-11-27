@@ -530,5 +530,6 @@ $('modal').addEventListener('close', () => { state.modalLocked = false; $('close
 
 newDeck();
 state.active = Math.floor(Math.random() * state.players.length);
-$('modeLabel').textContent = state.advanced ? 'حالت پیشرفته' : 'حالت پایه';
+$('titlePlaque').src = state.advanced ? 'assets/title-advanced.png' : 'assets/title-simple.png';
+$('titlePlaque').alt = state.advanced ? 'زیرخاکی، حالت پیشرفته' : 'زیرخاکی، حالت ساده';
 if (state.advanced) chooseRings(); else beginGame();
