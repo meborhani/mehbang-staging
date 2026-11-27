@@ -61,13 +61,13 @@
     var cells = $('#mapCells'), objects = $('#mapObjects'), tokens = $('#mapCharacters'), hints = $('#mapHints');
     var lit = E.litCells(game), legal = game.phase === 'move' || game.phase === 'gull-move' ? allLegalMoves(game.activeCard) : [];
     cells.innerHTML = B.cells.map(function (c) {
-      var classes = ['map-cell', c.terrain];
+      var classes = ['map-cell', c.terrain, c.index % 2 ? 'tile-tone-b' : 'tile-tone-a'];
       if (lit.indexOf(c.id) >= 0) classes.push('lighted');
       if (c.exit) classes.push('exit');
       if (game.blockedExits.indexOf(c.id) >= 0) classes.push('blocked');
       if (legal.indexOf(c.id) >= 0) classes.push('legal');
       if (game.phase === 'move' && game.activeCard && E.character(game, game.activeCard).pos === c.id) classes.push('selected');
-      return '<polygon class="' + classes.join(' ') + '" data-cell="' + c.id + '" points="' + makeHex(c, 24) + '"></polygon>' + (c.terrain === 'building' ? '<text class="map-building" x="' + c.x + '" y="' + (c.y + 5) + '" text-anchor="middle">⌂</text>' : '');
+      return '<polygon class="' + classes.join(' ') + '" data-cell="' + c.id + '" points="' + makeHex(c, 27) + '"></polygon>' + (c.terrain === 'building' ? '<text class="map-building" x="' + c.x + '" y="' + (c.y + 5) + '" text-anchor="middle">⌂</text>' : '');
     }).join('');
     objects.innerHTML = game.lamps.map(function (id) { var c = B.byId(id); return '<g><circle cx="' + c.x + '" cy="' + c.y + '" r="7" fill="#f6d87d" opacity=".25"/><text class="map-lamp" x="' + c.x + '" y="' + (c.y + 5) + '" text-anchor="middle">✦</text></g>'; }).join('') + game.darkLamps.map(function (id) { var c = B.byId(id); return '<text class="map-lamp-dark" x="' + c.x + '" y="' + (c.y + 4) + '" text-anchor="middle">✧</text>'; }).join('') + game.holes.map(function (id) { var c = B.byId(id); return '<g><circle class="map-hole" cx="' + c.x + '" cy="' + c.y + '" r="8"/><text class="map-hole-mark" x="' + c.x + '" y="' + (c.y + 3) + '">↘</text></g>'; }).join('') + game.blockedExits.map(function (id) { var c = B.byId(id); return '<path class="map-cordon" d="M' + (c.x - 11) + ' ' + (c.y - 5) + 'l22 10"/>'; }).join('') + B.cells.filter(function (c) { return c.exit; }).map(function (c) { return '<text class="map-exit-mark" x="' + c.x + '" y="' + (c.y + 18) + '">خروج</text>'; }).join('');
     tokens.innerHTML = game.characters.map(function (p) {
@@ -75,13 +75,13 @@
       if (!p.suspect) classes.push('innocent');
       if (game.selected === p.id || game.activeCard === p.id) classes.push('active');
       if (game.mode === 'cpu' && game.humanSide === 'jack' && p.id === game.jackId) classes.push('jack-self');
-      return '<g class="' + classes.join(' ') + '" data-token="' + p.id + '" transform="translate(' + c.x + ' ' + c.y + ')"><circle r="13" fill="' + def.color + '"></circle><text y=".5">' + esc(def.mark) + '</text>' + (p.suspect ? '' : '<path d="M-6 9l12-18" stroke="#c7c8bd" stroke-width="2"/>') + '</g>';
+      return '<g class="' + classes.join(' ') + '" data-token="' + p.id + '" transform="translate(' + c.x + ' ' + c.y + ')"><circle r="20" fill="#101719" stroke="#e4bd71" stroke-width="2"></circle><image href="assets/characters/' + p.id + '.webp" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#tokenPortraitClip)"></image><circle class="token-rim" r="18.5" fill="none" stroke="' + def.color + '" stroke-width="2"></circle>' + (p.suspect ? '' : '<path d="M-13 13l26-26" stroke="#f1d899" stroke-width="3"/>') + '</g>';
     }).join('');
     hints.innerHTML = game.phase === 'witness' ? '<g><rect x="155" y="445" width="190" height="31" rx="14" fill="#142a30" stroke="#d8b772"/><text x="250" y="465" text-anchor="middle" font-size="11" fill="#f4dfa8">' + (game.seen ? 'جک در نور دیده شد' : 'جک در سایه پنهان ماند') + '</text></g>' : '';
   }
   function renderSuspects() {
     var list = $('#suspectList');
-    list.innerHTML = game.characters.map(function (p) { var d = char(p.id); return '<button class="suspect-chip' + (p.suspect ? '' : ' out') + (selectedSuspect === p.id ? ' selected' : '') + '" data-suspect="' + p.id + '" title="' + esc(d.name) + '"><i style="background:' + d.color + '"></i><span>' + esc(d.name.split(' ').pop()) + '</span></button>'; }).join('');
+    list.innerHTML = game.characters.map(function (p) { var d = char(p.id); return '<button class="suspect-chip' + (p.suspect ? '' : ' out') + (selectedSuspect === p.id ? ' selected' : '') + '" data-suspect="' + p.id + '" title="' + esc(d.name) + '"><img class="suspect-portrait" src="assets/characters/' + p.id + '.webp" alt=""><span>' + esc(d.short || d.name.split(' ').pop()) + '</span></button>'; }).join('');
     var remaining = game.characters.filter(function (p) { return p.suspect; }).length;
     $('#suspectCount').textContent = fa(remaining) + ' نفر باقی‌مانده';
   }
@@ -92,7 +92,7 @@
       if (game.activeCard === id) classes.push('selected');
       if (game.used.indexOf(id) >= 0) classes.push('used');
       if (isHuman && game.phase === 'activation' && game.used.indexOf(id) < 0) classes.push('playable');
-      return '<button class="' + classes.join(' ') + '" data-card="' + id + '" style="--card-color:' + d.color + '" ' + (!isHuman || game.phase !== 'activation' || game.used.indexOf(id) >= 0 ? 'disabled' : '') + '><i class="card-mark">' + esc(d.mark) + '</i><span class="card-name"><b>' + esc(d.name) + '</b><small>' + esc(d.ability) + '</small></span></button>';
+      return '<button class="' + classes.join(' ') + '" data-card="' + id + '" style="--card-color:' + d.color + '" ' + (!isHuman || game.phase !== 'activation' || game.used.indexOf(id) >= 0 ? 'disabled' : '') + '><img class="card-portrait" src="assets/characters/' + id + '.webp" alt=""><span class="card-name"><b>' + esc(d.name) + '</b><small>' + esc(d.ability) + '</small></span></button>';
     }).join('');
     $('#actionTitle').textContent = game.phase === 'activation' ? 'چهار شخصیت این دور' : game.phase === 'move' ? 'حرکت ' + (char(game.activeCard) || {}).name : game.phase === 'ability' || game.phase === 'gull-choice' || game.phase === 'gull-move' ? 'توانایی شخصیت' : game.phase === 'witness' ? 'فراخوان شاهدان' : 'پایان بازی';
     $('#actionHint').textContent = game.phase === 'activation' ? 'کارت فعال را لمس کن' : game.phase === 'move' ? 'خانهٔ سبز را برای حرکت انتخاب کن' : game.phase === 'ability' ? 'توانایی را اجرا کن' : game.phase === 'gull-choice' ? 'تعویض مکان یا حرکت عادی' : game.phase === 'witness' ? 'نتیجهٔ نور و سایه را ببین' : '';

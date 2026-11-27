@@ -22,20 +22,20 @@
     c.lamp = lampKeys.indexOf(c.id) >= 0;
     c.hole = holeKeys.indexOf(c.id) >= 0;
     c.blocked = blockedExitKeys.indexOf(c.id) >= 0;
-    c.x = 250 + c.q * 46 + c.r * 23;
-    c.y = 248 + c.r * 40;
+    c.x = 250 + c.q * 49 + c.r * 24.5;
+    c.y = 248 + c.r * 42.5;
     c.index = i;
   });
 
   var characters = [
-    { id: 'holmes', name: 'شرلوک هولمز', en: 'Sherlock Holmes', mark: 'SH', color: '#d6b46c', move: 3, ability: 'کارت سرنخ', about: 'پس از حرکت، یک کارت سرنخ می‌کشد؛ در نقش جک، این کارت هویت پوششی تازه‌ای برای بازی ذهنی فراهم می‌کند.' },
-    { id: 'watson', name: 'دکتر واتسون', en: 'Dr. Watson', mark: 'W', color: '#95b3c1', move: 3, ability: 'چراغ‌قوه', about: 'پس از حرکت، جهت چراغ‌قوه را انتخاب می‌کند؛ خانه‌های خیابان در خط مستقیم روشن می‌شوند تا اولین مانع.' },
-    { id: 'smith', name: 'جان اسمیت', en: 'John Smith', mark: 'JS', color: '#db9363', move: 3, ability: 'روشن‌کردن چراغ', about: 'یک چراغ خاموش را به یکی از محل‌های چراغ روشن منتقل می‌کند؛ این کار پیش یا پس از حرکت ممکن است.' },
-    { id: 'lestrade', name: 'بازرس لسترِید', en: 'Inspector Lestrade', mark: 'L', color: '#8cb589', move: 3, ability: 'حصار پلیس', about: 'یکی از حصارهای پلیس را جابه‌جا می‌کند؛ یک خروجی آزاد و خروجی دیگری بسته می‌شود.' },
-    { id: 'stealthy', name: 'خانم استلسی', en: 'Miss Stealthy', mark: 'MS', color: '#b999c9', move: 4, ability: 'عبور از موانع', about: 'می‌تواند هنگام حرکت از ساختمان‌ها، چراغ‌ها و باغ‌ها عبور کند؛ اما باید حرکت را روی خیابان تمام کند.' },
-    { id: 'goodley', name: 'گودلی', en: 'Sergeant Goodley', mark: 'G', color: '#b95e50', move: 3, ability: 'سوت کمک', about: 'پس از حرکت، سه گام حرکتی بین شخصیت‌های دیگر تقسیم می‌کند تا آن‌ها به گودلی نزدیک‌تر شوند.' },
-    { id: 'gull', name: 'سر ویلیام گال', en: 'Sir William Gull', mark: 'WG', color: '#bb7f72', move: 3, ability: 'تعویض مکان', about: 'به‌جای حرکت معمول می‌تواند جای خود را با هر شخصیت دیگری عوض کند.' },
-    { id: 'bert', name: 'جرمی برت', en: 'Jeremy Bert', mark: 'JB', color: '#b9a36c', move: 3, ability: 'دریچهٔ فاضلاب', about: 'پس از حرکت، یک دریچهٔ باز را با دریچهٔ باز دیگری جابه‌جا می‌کند.' }
+    { id: 'holmes', short: 'هولمز', name: 'شرلوک هولمز', en: 'Sherlock Holmes', mark: 'SH', color: '#d6b46c', move: 3, ability: 'کارت سرنخ', about: 'پس از حرکت، یک کارت سرنخ می‌کشد؛ در نقش جک، این کارت هویت پوششی تازه‌ای برای بازی ذهنی فراهم می‌کند.' },
+    { id: 'watson', short: 'واتسون', name: 'دکتر واتسون', en: 'Dr. Watson', mark: 'W', color: '#95b3c1', move: 3, ability: 'چراغ‌قوه', about: 'پس از حرکت، جهت چراغ‌قوه را انتخاب می‌کند؛ خانه‌های خیابان در خط مستقیم روشن می‌شوند تا اولین مانع.' },
+    { id: 'smith', short: 'اسمیت', name: 'جان اسمیت', en: 'John Smith', mark: 'JS', color: '#db9363', move: 3, ability: 'روشن‌کردن چراغ', about: 'یک چراغ خاموش را به یکی از محل‌های چراغ روشن منتقل می‌کند؛ این کار پیش یا پس از حرکت ممکن است.' },
+    { id: 'lestrade', short: 'لسترِید', name: 'بازرس لسترِید', en: 'Inspector Lestrade', mark: 'L', color: '#8cb589', move: 3, ability: 'حصار پلیس', about: 'یکی از حصارهای پلیس را جابه‌جا می‌کند؛ یک خروجی آزاد و خروجی دیگری بسته می‌شود.' },
+    { id: 'stealthy', short: 'استلسی', name: 'خانم استلسی', en: 'Miss Stealthy', mark: 'MS', color: '#b999c9', move: 4, ability: 'عبور از موانع', about: 'می‌تواند هنگام حرکت از ساختمان‌ها، چراغ‌ها و باغ‌ها عبور کند؛ اما باید حرکت را روی خیابان تمام کند.' },
+    { id: 'goodley', short: 'گودلی', name: 'گودلی', en: 'Sergeant Goodley', mark: 'G', color: '#b95e50', move: 3, ability: 'سوت کمک', about: 'پس از حرکت، سه گام حرکتی بین شخصیت‌های دیگر تقسیم می‌کند تا آن‌ها به گودلی نزدیک‌تر شوند.' },
+    { id: 'gull', short: 'گال', name: 'سر ویلیام گال', en: 'Sir William Gull', mark: 'WG', color: '#bb7f72', move: 3, ability: 'تعویض مکان', about: 'به‌جای حرکت معمول می‌تواند جای خود را با هر شخصیت دیگری عوض کند.' },
+    { id: 'bert', short: 'برت', name: 'جرمی برت', en: 'Jeremy Bert', mark: 'JB', color: '#b9a36c', move: 3, ability: 'دریچهٔ فاضلاب', about: 'پس از حرکت، یک دریچهٔ باز را با دریچهٔ باز دیگری جابه‌جا می‌کند.' }
   ];
 
   var starts = ['-3,0', '-2,2', '-1,-1', '0,0', '1,-2', '2,0', '0,2', '3,-2'];
