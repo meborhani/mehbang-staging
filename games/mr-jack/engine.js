@@ -80,7 +80,7 @@
   function setMessage(s, text) { s.message = text; return s; }
   function finish(s) {
     s.used.push(s.activeCard); s.activeCard = null; s.selected = null;
-    if (s.step < 3) { s.step++; s.message = 'شخصیت بعدی را از کارت‌های باز انتخاب کن.'; return s; }
+    if (s.step < 3) { s.step++; s.phase = 'activation'; s.message = 'شخصیت بعدی را از کارت‌های باز انتخاب کن.'; return s; }
     s.phase = 'witness';
     s.seen = isSeen(s, s.jackId);
     s.lastWitness = s.seen;

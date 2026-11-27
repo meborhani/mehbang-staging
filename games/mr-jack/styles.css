@@ -47,3 +47,27 @@
 @media(max-width:370px){.board-wrap{width:min(100%,calc(100dvh - 480px),calc(100vw - 14px),480px)}.suspect-chip{height:56px}.suspect-chip .suspect-portrait{width:35px;height:35px}.character-card{height:61px}.character-card .card-portrait{width:42px;height:42px;flex-basis:42px}}
 @media(min-height:760px){.board-wrap{width:min(100%,calc(100dvh - 480px),calc(100vw - 24px),480px)}.suspect-panel,.action-panel{padding:7px 8px}.section-label{margin-bottom:5px}.suspect-chip{height:56px}.suspect-chip .suspect-portrait{width:35px;height:35px}.character-cards{gap:5px}.character-card{height:60px;padding:4px 6px;gap:6px}.character-card .card-portrait{width:44px;height:44px;flex-basis:44px}.character-card .card-name b{font-size:10px}.character-card .card-name small{font-size:8px}.action-buttons{margin-top:5px;gap:6px}.action-buttons button{min-height:44px;padding:6px;font-size:11px}}
 .turn-strip{font-size:11px}.witness-pill{font-size:9px}.game-message{font-size:11px}.board-heading span:last-child{font-size:11px}.board-legend{font-size:10px}.suspect-chip span{font-size:10px}.character-card .card-name b{font-size:11px}.character-card .card-name small{font-size:9px}
+
+
+/* Readable, full-size board and controls on short mobile browser viewports. */
+.game-screen{height:auto;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 17px);max-height:none;overflow:visible;overscroll-behavior-y:contain}
+.board-wrap{position:relative;display:block;width:min(100%,44dvh,calc(100vw - 24px),480px);max-height:none;aspect-ratio:1;flex:none;padding:8px;isolation:isolate}
+#cityBoard{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);z-index:1}
+.board-heading{position:absolute;z-index:2;top:12px;left:15px;right:15px;height:24px;padding:3px 8px;border:1px solid #a98550;border-radius:9px;background:#10181ddf;box-shadow:0 2px 6px #0009;pointer-events:none;color:#ffe3a0;font-size:12px}
+.board-heading span:last-child{color:#e2d6bd;font-size:11px}
+.board-legend{position:absolute;z-index:2;left:50%;bottom:11px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);height:23px;padding:3px 9px;border:1px solid #8a6a43;border-radius:999px;background:#10181de8;box-shadow:0 2px 7px #000a;pointer-events:none;color:#f1dfb8;font-size:10px;gap:10px}
+.board-legend i{width:10px;height:10px;flex:none}
+#mapObjects,#mapHints{pointer-events:none}
+.map-exit-mark{font-size:12px;fill:#fff0c3;paint-order:stroke;stroke:#141719;stroke-width:2px;stroke-linejoin:round}
+.map-building{fill:#f0d39a;paint-order:stroke;stroke:#11181c;stroke-width:2px;stroke-linejoin:round}
+.char-token image{pointer-events:none}.char-token .token-rim{r:20.5px}
+.character-card:disabled{opacity:1;filter:none}.character-card.used{opacity:.4;filter:grayscale(.65)}
+.character-card .card-name b{font-size:12px}.character-card .card-name small{font-size:10px;line-height:1.25;color:#e2d5b9}
+.suspect-chip .suspect-portrait{width:40px;height:40px}.suspect-chip span{font-size:10px}
+.action-buttons button{min-height:52px;font-size:13px}
+/* Keep the suspect labels readable on narrow mobile cards. */
+.suspect-chip{position:relative;isolation:isolate}
+.suspect-chip .suspect-portrait{flex:none}
+.suspect-chip span{display:block;max-width:100%;line-height:1.2;text-shadow:0 1px 2px #000}
+@media(max-height:720px){.board-wrap{width:min(100%,44dvh,calc(100vw - 24px),480px);padding:7px}.board-heading{top:10px}.board-legend{bottom:9px}.suspect-chip{height:56px}.suspect-chip .suspect-portrait{width:36px;height:36px}.character-card{height:62px}.character-card .card-portrait{width:44px;height:44px;flex-basis:44px}.action-buttons button{min-height:48px}}
+@media(max-width:370px){.board-wrap{width:min(100%,44dvh,calc(100vw - 18px),480px)}.character-card .card-name b{font-size:11px}.character-card .card-name small{font-size:9px}}

@@ -75,7 +75,7 @@
       if (!p.suspect) classes.push('innocent');
       if (game.selected === p.id || game.activeCard === p.id) classes.push('active');
       if (game.mode === 'cpu' && game.humanSide === 'jack' && p.id === game.jackId) classes.push('jack-self');
-      return '<g class="' + classes.join(' ') + '" data-token="' + p.id + '" transform="translate(' + c.x + ' ' + c.y + ')"><circle r="20" fill="#101719" stroke="#e4bd71" stroke-width="2"></circle><image href="assets/characters/' + p.id + '.webp" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#tokenPortraitClip)"></image><circle class="token-rim" r="18.5" fill="none" stroke="' + def.color + '" stroke-width="2"></circle>' + (p.suspect ? '' : '<path d="M-13 13l26-26" stroke="#f1d899" stroke-width="3"/>') + '</g>';
+      return '<g class="' + classes.join(' ') + '" data-token="' + p.id + '" transform="translate(' + c.x + ' ' + c.y + ')"><circle r="22" fill="#101719" stroke="#e4bd71" stroke-width="2"></circle><image href="assets/characters/' + p.id + '.webp" x="-20" y="-20" width="40" height="40" preserveAspectRatio="xMidYMid slice" clip-path="url(#tokenPortraitClip)"></image><circle class="token-rim" r="20.5" fill="none" stroke="' + def.color + '" stroke-width="2"></circle>' + (p.suspect ? '' : '<path d="M-13 13l26-26" stroke="#f1d899" stroke-width="3"/>') + '</g>';
     }).join('');
     hints.innerHTML = game.phase === 'witness' ? '<g><rect x="155" y="445" width="190" height="31" rx="14" fill="#142a30" stroke="#d8b772"/><text x="250" y="465" text-anchor="middle" font-size="11" fill="#f4dfa8">' + (game.seen ? 'جک در نور دیده شد' : 'جک در سایه پنهان ماند') + '</text></g>' : '';
   }
@@ -154,7 +154,7 @@
     $('#privateCard').innerHTML = side === 'jack' ? '<div class="private-card">' + esc(char(game.jackId).name) + '<small style="display:block;color:#cbb98b;font-size:8px;margin-top:5px">هویت مخفی جک</small></div>' : '<div class="private-card">هویت جک محرمانه است</div>';
     if (!$('#privateDialog').open) $('#privateDialog').showModal();
   }
-  $('[data-private-continue]').addEventListener('click', function () { $('#privateDialog').close(); handoffOpen = false; render(); });
+  $('[data-private-continue]').addEventListener('click', function () { $('#privateDialog').close(); handoffOpen = false; if (game && game.phase === 'ended') showResult(); else render(); });
   function showResult() {
     var didWin = game.winner === game.humanSide || (game.mode === 'local' && false);
     $('#resultTitle').textContent = game.winner === 'jack' ? 'مستر جک پیروز شد' : 'کارآگاه پیروز شد';
