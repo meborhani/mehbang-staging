@@ -6,7 +6,7 @@
   var params = new URLSearchParams(location.search), profileName = params.get('player') || 'بازیکن';
   var mode = 'cpu', role = 'detective', game = null, tutorialMode = false, tutorialStep = 0;
   var selectedSuspect = null, lastActor = null, handoffOpen = false, goodleyMoves = [], goodleyPerson = null;
-  var saveKey = 'mb-mr-jack-save-v1', cpuTimer = 0;
+  var saveKey = 'mb-mr-jack-save-v1', historyKey = 'mb-mr-jack-history-v1', cpuTimer = 0, reportSent = false;
   var tutorialSteps = [
     ['دو نقش، دو هدف', 'یکی کارآگاه است و دیگری جک. کارآگاه دنبال هویت واقعی جک می‌گردد؛ جک می‌کوشد از دستگیری فرار کند یا شب هشتم را پشت سر بگذارد.', 'بازی نامتقارن است: هر دو طرف مهره‌های همان هشت شخصیت را حرکت می‌دهند، اما اطلاعات و هدفشان فرق دارد.'],
     ['هویت مخفی', 'جک یکی از هشت شخصیت را مخفیانه انتخاب می‌کند. مهرهٔ جداگانه‌ای برای جک وجود ندارد؛ او در قالب همان شخصیت حرکت می‌کند.', 'در برابر رایانه، هویت فقط به بازیکنی که نقش جک دارد نشان داده می‌شود. در بازی محلی، گوشی را هنگام تحویل نوبت بپوشان.'],
@@ -30,8 +30,9 @@
 
   function startGame(asTutorial) {
     tutorialMode = !!asTutorial; game = E.newGame({ mode: mode, role: role });
+    game.gameId = 'mrjack-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); game.startedAt = Date.now(); game.playerName = profileName;
     if (tutorialMode) { game.mode = 'cpu'; game.humanSide = 'detective'; }
-    selectedSuspect = null; goodleyMoves = []; goodleyPerson = null; lastActor = null;
+    selectedSuspect = null; goodleyMoves = []; goodleyPerson = null; lastActor = null; reportSent = false;
     showGame(); render();
     if (mode === 'local' && !tutorialMode) { lastActor = 'jack'; showHandoff('jack', true); }
     if (tutorialMode) { tutorialStep = 0; openHelp('tutorial'); }
@@ -40,7 +41,7 @@
   $('[data-start]').addEventListener('click', function () { startGame(false); });
   $('[data-start-tutorial]').addEventListener('click', function () { startGame(true); });
   $('[data-resume]').addEventListener('click', function () {
-    try { var saved = JSON.parse(localStorage.getItem(saveKey) || 'null'); if (saved && saved.version === 1 && saved.characters && saved.cards && !saved.winner) { game = saved; mode = game.mode; role = game.humanSide; tutorialMode = false; showGame(); lastActor = game.mode === 'local' ? (E.actor(game) === 'jack' ? 'detective' : 'jack') : E.actor(game); render(); } } catch (_) {}
+    try { var saved = JSON.parse(localStorage.getItem(saveKey) || 'null'); if (saved && saved.version === 1 && saved.characters && saved.cards && !saved.winner) { game = saved; if (!Array.isArray(game.history)) game.history = []; if (!game.history.length) game.history.push({ type: 'resume', round: game.round, at: Date.now() }); if (!game.gameId) game.gameId = 'mrjack-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); if (!game.startedAt) game.startedAt = Date.now(); game.playerName = game.playerName || profileName; mode = game.mode; role = game.humanSide; tutorialMode = false; reportSent = !!game.reportSent; showGame(); lastActor = game.mode === 'local' ? (E.actor(game) === 'jack' ? 'detective' : 'jack') : E.actor(game); render(); } } catch (_) {}
   });
   $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { if (game && !game.winner && !tutorialMode) stateSave(); if (parent !== window) parent.postMessage({ type: 'mrjack:back' }, location.origin); else showSetup(); }); });
 
@@ -121,6 +122,63 @@
     else if (id === 'goodley') content = '<span>سوت گودلی: با لمس شخصیت و سپس خانهٔ مجاورِ نزدیک‌تر، تا سه گام ثبت کن.</span><button data-goodley-done>' + (goodleyMoves.length ? 'ثبت ' + fa(goodleyMoves.length) + ' گام' : 'پایان توانایی') + '</button>';
     box.innerHTML = content;
   }
+  function historyActor(side) {
+    if (!side) return '';
+    if (game.mode === 'local') return side === 'jack' ? 'بازیکن جک' : 'بازیکن کارآگاه';
+    return side === game.humanSide ? (game.playerName || profileName) : 'رایانه';
+  }
+  function cellName(id) { return String(id || '—').replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[+d]; }); }
+  function eventText(ev) {
+    var who = historyActor(ev.side), name = ev.character && char(ev.character) ? char(ev.character).name : '';
+    if (ev.type === 'start') return ev.mode === 'local' ? 'شروع بازی دونفرهٔ محلی · دو نقش کارآگاه و مستر جک' : 'شروع بازی · نقش شما: ' + (ev.humanSide === 'jack' ? 'مستر جک' : 'کارآگاه') + ' · حریف: رایانه';
+    if (ev.type === 'resume') return 'بازی ذخیره‌شده از این نقطه ادامه یافت.';
+    if (ev.type === 'round-start') return 'شروع دور ' + fa(ev.round) + (who ? ' · آغازگر: ' + who : '');
+    if (ev.type === 'choose') return (who ? who + ': ' : '') + 'انتخاب شخصیت «' + name + '»';
+    if (ev.type === 'move') return (who ? who + ': ' : '') + 'حرکت «' + name + '» از خانهٔ ' + cellName(ev.from) + ' به خانهٔ ' + cellName(ev.to);
+    if (ev.type === 'turn-end') return (who ? who + ': ' : '') + 'پایان نوبت شخصیت «' + name + '»';
+    if (ev.type === 'ability-skip') return (who ? who + ': ' : '') + 'توانایی «' + name + '» را رد کرد';
+    if (ev.type === 'ability') {
+      var detail = '';
+      if (ev.character === 'watson') detail = ' · جهت چراغ‌قوه ' + ['↘','→','↗','↖','←','↙'][+ev.direction || 0];
+      else if (ev.character === 'smith') detail = ' · جابه‌جایی چراغ ' + cellName(ev.from) + ' ← ' + cellName(ev.to);
+      else if (ev.character === 'lestrade') detail = ' · انتقال حصار به خروجی ' + cellName(ev.to);
+      else if (ev.character === 'bert') detail = ' · جابه‌جایی دریچه به خانهٔ ' + cellName(ev.to);
+      else if (ev.character === 'gull' && ev.other) detail = ' · تعویض مکان با «' + (char(ev.other) || {}).name + '»';
+      else if (ev.character === 'goodley' && ev.moves && ev.moves.length) detail = ' · ' + ev.moves.map(function (m) { return (char(m.character) || {}).short + ' ' + cellName(m.from) + ' ← ' + cellName(m.to); }).join('، ');
+      else if (ev.character === 'holmes') detail = ' · کارت سرنخ برداشته شد';
+      return (who ? who + ': ' : '') + 'اجرای توانایی «' + name + '»' + detail;
+    }
+    if (ev.type === 'witness') return 'فراخوان شاهدان · جک ' + (ev.seen ? 'دیده شد' : 'دیده نشد');
+    if (ev.type === 'accuse') return 'اتهام کارآگاه به «' + ((char(ev.character) || {}).name || '') + '» · ' + (ev.correct ? 'درست' : 'نادرست');
+    if (ev.type === 'game-end') return 'پایان بازی · ' + (ev.winner === 'jack' ? 'مستر جک' : 'کارآگاه') + ' برنده شد' + (ev.reason === 'eighth-round' ? ' · پایان دور هشتم' : ev.reason === 'capture' ? ' · دستگیری جک' : ev.reason === 'escape' ? ' · فرار از شهر' : ev.reason === 'correct-accusation' ? ' · اتهام درست' : ev.reason === 'wrong-accusation' ? ' · اتهام اشتباه' : '');
+    return ev.text || 'رویداد بازی';
+  }
+  function timelineEvents() { return (game && Array.isArray(game.history) ? game.history : []).map(function (ev) { return Object.assign({}, ev, { label: eventText(ev) }); }); }
+  function renderHistory() {
+    if (!game) return;
+    var events = timelineEvents(), moves = events.filter(function (ev) { return ev.type === 'move'; }).length;
+    $('#historySummary').textContent = 'دور ' + fa(game.round) + ' از ۸ · ' + fa(moves) + ' جابه‌جایی ثبت‌شده · ' + (game.winner ? 'بازی پایان یافته' : 'بازی در جریان است');
+    $('#historyEvents').innerHTML = events.map(function (ev, i) {
+      var time = ev.at ? new Date(ev.at).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) : '';
+      return '<li class="history-event" data-type="' + esc(ev.type) + '"><span>' + esc(ev.label) + '</span><small>دور ' + fa(ev.round || 1) + (time ? ' · ' + esc(time) : '') + '</small></li>';
+    }).join('') || '<li class="history-event">هنوز رویدادی ثبت نشده است.</li>';
+  }
+  function makeReport() {
+    var names = game.mode === 'cpu' ? [game.playerName || profileName, 'رایانه'] : ['کارآگاه', 'مستر جک'];
+    var sides = game.mode === 'cpu' ? [game.humanSide, game.humanSide === 'jack' ? 'detective' : 'jack'] : ['detective', 'jack'];
+    var humanIndex = sides.indexOf(game.winner);
+    var sideMoves = sides.map(function (side) { return (game.history || []).filter(function (ev) { return ev.type === 'move' && ev.side === side; }).length; });
+    var sideAbilities = sides.map(function (side) { return (game.history || []).filter(function (ev) { return ev.type === 'ability' && ev.side === side; }).length; });
+    var points = sides.map(function (side) { return side === game.winner ? 1 : 0; });
+    return { id: 'mrjack', gid: game.gameId, g: 'مستر جک لندن', t: Date.now(), dur: Date.now() - (game.startedAt || Date.now()), n: 2, names: names, ai: game.mode === 'cpu' ? [false, true] : [false, false], res: humanIndex, rows: [
+      { l: 'نقش', v: sides.map(function (side) { return side === 'jack' ? 'مستر جک' : 'کارآگاه'; }) },
+      { l: 'نتیجه', v: sides.map(function (side) { return side === game.winner ? 'برنده' : 'بازنده'; }) },
+      { l: 'امتیاز برد', v: points, h: true },
+      { l: 'دور پایان', v: [game.round, game.round] },
+      { l: 'جابه‌جایی مهره‌ها', v: sideMoves },
+      { l: 'توانایی‌های اجراشده', v: sideAbilities }
+    ], sum: ['دور پایان: ' + fa(game.round) + ' از ۸', 'مستر جک: ' + char(game.jackId).name, 'تعداد رویدادها: ' + fa((game.history || []).length)], events: timelineEvents(), winner: game.winner };
+  }
   function render() {
     if (!game) return;
     $('#roundLabel').textContent = fa(game.round) + ' / ۸';
@@ -135,7 +193,7 @@
     $('#nextRoundButton').hidden = game.phase !== 'witness';
     $('#accuseButton').hidden = !(game.phase === 'activation' && side === 'detective' && human && !!selectedSuspect && E.character(game, selectedSuspect).suspect);
     $('#accuseButton').textContent = selectedSuspect ? 'اتهام به ' + char(selectedSuspect).name : 'اتهام به مظنون انتخاب‌شده';
-    renderBoard(); renderSuspects(); renderCards(); renderAbility();
+    renderBoard(); renderSuspects(); renderCards(); renderAbility(); renderHistory();
     if (game.phase === 'ended' && !$('#resultDialog').open) showResult();
     if (!tutorialMode && game.mode === 'cpu' && !human && game.phase === 'activation' && !game.winner) runCpu();
     if (game.mode === 'local' && side && lastActor && side !== lastActor && !handoffOpen && game.phase === 'activation') showHandoff(side, false);
@@ -158,8 +216,16 @@
   function showResult() {
     var didWin = game.winner === game.humanSide || (game.mode === 'local' && false);
     $('#resultTitle').textContent = game.winner === 'jack' ? 'مستر جک پیروز شد' : 'کارآگاه پیروز شد';
-    $('#resultText').textContent = game.message + (game.mode === 'cpu' ? (didWin ? ' این بازی را تو بردی.' : ' این بازی را رایانه برد.') : '');
-    if (game.mode === 'cpu' && game.humanSide === 'detective' && game.winner === 'jack') $('#resultText').textContent += ' هویت جک: ' + char(game.jackId).name + ' بود.';
+    var events = game.history || [], moves = events.filter(function (ev) { return ev.type === 'move'; }).length, won = game.winner === game.humanSide;
+    $('#resultText').textContent = game.message + (game.mode === 'cpu' ? (didWin ? ' این بازی را تو بردی.' : ' این بازی را رایانه برد.') : '') + ' نتیجه: ' + (won ? '۱–۰' : '۰–۱') + ' · دور ' + fa(game.round) + ' · ' + fa(moves) + ' جابه‌جایی.';
+    if (game.winner === 'jack') $('#resultText').textContent += ' هویت جک: ' + char(game.jackId).name + ' بود.';
+    if (!reportSent && !tutorialMode) {
+      reportSent = true; game.reportSent = true;
+      var report = makeReport(), record = { id: game.gameId, when: new Date().toLocaleDateString('fa-IR'), won: won, winner: game.winner, round: game.round, report: report };
+      try { var prior = JSON.parse(localStorage.getItem(historyKey) || '[]'); if (!Array.isArray(prior)) prior = []; if (!prior.some(function (x) { return x.id === record.id; })) { prior.push(record); localStorage.setItem(historyKey, JSON.stringify(prior.slice(-30))); } } catch (_) {}
+      if (parent !== window) parent.postMessage({ type: 'mrjack:report', report: report, result: report.res === 0 ? 'w' : 'l', gameId: game.gameId, opponents: report.names.slice(1), online: false }, location.origin);
+      stateSave();
+    }
     if (!$('#resultDialog').open) $('#resultDialog').showModal();
   }
 
@@ -181,6 +247,7 @@
     $('[data-tutorial-next]').textContent = tutorialStep === tutorialSteps.length - 1 ? 'تمام' : 'ادامه';
   }
   $$('[data-help]').forEach(function (b) { b.addEventListener('click', function () { openHelp('guide'); }); });
+  $$('[data-open-history]').forEach(function (b) { b.addEventListener('click', function () { renderHistory(); if (!$('#historyDialog').open) $('#historyDialog').showModal(); }); });
   $$('.help-tabs').forEach(function (nav) { nav.addEventListener('click', function (e) { var b = e.target.closest('[data-help-tab]'); if (b) setHelpTab(b.dataset.helpTab); }); });
   $$('[data-close]').forEach(function (b) { b.addEventListener('click', function () { var d = b.closest('dialog'); if (d) d.close(); }); });
   $('[data-tutorial-next]').addEventListener('click', function () { if (tutorialStep < tutorialSteps.length - 1) tutorialStep++; else { $('#helpDialog').close(); tutorialMode = false; } drawTutorial(); });

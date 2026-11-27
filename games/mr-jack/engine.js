@@ -6,6 +6,10 @@
   var byId = function (id) { return B.byId(id); };
   var clone = function (x) { return JSON.parse(JSON.stringify(x)); };
   var random = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  function log(s, type, data) {
+    if (!Array.isArray(s.history)) s.history = [];
+    s.history.push(Object.assign({ type: type, round: s.round, at: Date.now() }, data || {}));
+  }
 
   function turnOrder(round) {
     return round % 2 ? ['detective', 'jack', 'jack', 'detective'] : ['jack', 'detective', 'detective', 'jack'];
@@ -15,7 +19,7 @@
     options = options || {};
     var role = options.role === 'jack' ? 'jack' : 'detective';
     var mode = options.mode === 'local' ? 'local' : 'cpu';
-    return {
+    var s = {
       version: 1, mode: mode, humanSide: role, round: 1, phase: 'activation', step: 0,
       jackId: random(chars).id, cards: chooseCards(), used: [],
       characters: chars.map(function (c, i) { return { id: c.id, pos: B.starts[i], suspect: true }; }),
@@ -26,6 +30,8 @@
       winner: null, message: 'چهار کارت این دور را یکی‌یکی انتخاب کن.',
       alibi: null, history: []
     };
+    log(s, 'start', { mode: mode, humanSide: role });
+    return s;
   }
   function actor(s) { return turnOrder(s.round)[s.step] || null; }
   function character(s, id) { return s.characters.find(function (c) { return c.id === id; }); }
@@ -79,29 +85,34 @@
   }
   function setMessage(s, text) { s.message = text; return s; }
   function finish(s) {
+    var played = s.activeCard, playingSide = actor(s);
     s.used.push(s.activeCard); s.activeCard = null; s.selected = null;
+    log(s, 'turn-end', { side: playingSide, character: played });
     if (s.step < 3) { s.step++; s.phase = 'activation'; s.message = 'شخصیت بعدی را از کارت‌های باز انتخاب کن.'; return s; }
     s.phase = 'witness';
     s.seen = isSeen(s, s.jackId);
     s.lastWitness = s.seen;
     s.witness = s.seen ? 'seen' : 'hidden';
+    log(s, 'witness', { side: 'jack', seen: s.seen });
     s.characters.forEach(function (c) { var visible = isSeen(s, c.id); if ((s.seen && !visible) || (!s.seen && visible)) c.suspect = false; });
     s.message = s.seen ? 'فراخوان شاهدان: جک دیده شد؛ مظنون‌های تاریکی بی‌گناه‌اند.' : 'فراخوان شاهدان: جک دیده نشد؛ مظنون‌های روشن بی‌گناه‌اند.';
     var lampToExtinguish = s.lamps.find(function (id) { return id === ['-1,0', '2,-1', '-3,1', '3,-1'][s.round - 1]; });
     if (lampToExtinguish) { s.lamps.splice(s.lamps.indexOf(lampToExtinguish), 1); if (s.darkLamps.indexOf(lampToExtinguish) < 0) s.darkLamps.push(lampToExtinguish); }
-    if (s.round >= 8) { s.winner = 'jack'; s.phase = 'ended'; s.message = 'شب هشتم تمام شد؛ جک از دستگیری جان سالم به‌در برد.'; return s; }
+    if (s.round >= 8) { s.winner = 'jack'; s.phase = 'ended'; s.message = 'شب هشتم تمام شد؛ جک از دستگیری جان سالم به‌در برد.'; log(s, 'game-end', { winner: 'jack', reason: 'eighth-round' }); return s; }
     return s;
   }
   function startNextRound(s) {
     if (s.phase !== 'witness' || s.winner) return s;
     s.round++; s.step = 0; s.phase = 'activation'; s.used = []; s.cards = chooseCards();
     s.message = 'دور ' + s.round + ' آغاز شد؛ ترتیب انتخاب شخصیت‌ها عوض شده است.';
+    log(s, 'round-start', { side: actor(s) });
     return s;
   }
   function choose(s, id) {
     if (s.phase !== 'activation' || s.winner || s.activeCard || s.cards.indexOf(id) < 0 || s.used.indexOf(id) >= 0) return false;
     s.activeCard = id; s.selected = id; s.phase = id === 'gull' ? 'gull-choice' : 'move';
     s.message = chars.find(function (c) { return c.id === id; }).name + ' را حداقل یک خانه حرکت بده.';
+    log(s, 'choose', { side: actor(s), character: id });
     return true;
   }
   function move(s, id, to) {
@@ -113,13 +124,15 @@
       var saved = target.pos; target.pos = null; possible = legalMoves(s, id); target.pos = saved;
     }
     if (!c || possible.indexOf(to) < 0) return { ok: false, error: 'این خانه در مسیر مجاز حرکت نیست.' };
+    log(s, 'move', { side: actor(s), character: id, from: from, to: to });
     if (target && actor(s) === 'detective' && target.id === s.jackId) {
       s.winner = 'detective'; s.phase = 'ended'; s.message = 'کارآگاه جک را درست شناسایی و دستگیر کرد.'; c.pos = to;
+      log(s, 'game-end', { winner: 'detective', reason: 'capture', character: id });
       return { ok: true, captured: true };
     }
     if (target) return { ok: false, error: 'دو شخصیت نمی‌توانند روی یک خانه بایستند.' };
     c.pos = to;
-    if (actor(s) === 'jack' && id === s.jackId && byId(to).exit && s.lastWitness === false && s.blockedExits.indexOf(to) < 0) { s.winner = 'jack'; s.phase = 'ended'; s.message = 'جک در تاریکی از شهر گریخت.'; return { ok: true, escaped: true }; }
+    if (actor(s) === 'jack' && id === s.jackId && byId(to).exit && s.lastWitness === false && s.blockedExits.indexOf(to) < 0) { s.winner = 'jack'; s.phase = 'ended'; s.message = 'جک در تاریکی از شهر گریخت.'; log(s, 'game-end', { winner: 'jack', reason: 'escape' }); return { ok: true, escaped: true }; }
     if (id === 'gull' && s.phase === 'gull-move') { finish(s); }
     else if (id === 'watson' || id === 'holmes') s.phase = 'ability';
     else if (id === 'smith' || id === 'lestrade' || id === 'goodley' || id === 'bert') s.phase = 'ability';
@@ -130,6 +143,7 @@
     action = action || {};
     if ((s.phase !== 'ability' && !(s.phase === 'gull-choice' && s.activeCard === 'gull')) || !s.activeCard) return { ok: false, error: 'توانایی فعالی وجود ندارد.' };
     var id = s.activeCard;
+    log(s, 'ability', { side: actor(s), character: id, from: action.from, to: action.to, direction: action.direction, other: action.other, moves: Array.isArray(action.moves) ? action.moves.map(function (m) { return { character: m.id, from: m.from, to: m.to }; }) : undefined });
     if (id === 'watson') {
       var d = Number(action.direction);
       if (!Number.isInteger(d) || d < 0 || d > 5) return { ok: false, error: 'جهت چراغ‌قوه را انتخاب کن.' };
@@ -169,23 +183,24 @@
   function skipAbility(s) {
     if (s.phase === 'gull-choice') { s.phase = 'gull-move'; return true; }
     if (s.phase !== 'ability') return false;
-    if (['holmes', 'goodley'].indexOf(s.activeCard) >= 0) { finish(s); return true; }
+    if (['holmes', 'goodley'].indexOf(s.activeCard) >= 0) { log(s, 'ability-skip', { side: actor(s), character: s.activeCard }); finish(s); return true; }
     return false;
   }
   function escape(s, charId) {
     var c = character(s, charId), cell = c && byId(c.pos);
     if (actor(s) !== 'jack' || s.lastWitness || !c || charId !== s.jackId || !cell || !cell.exit || s.blockedExits.indexOf(c.pos) >= 0) return { ok: false, error: 'فقط جک، در دوری که دیده نشده، می‌تواند از خروجی آزاد فرار کند.' };
-    s.winner = 'jack'; s.phase = 'ended'; s.message = 'جک از شهر گریخت.'; return { ok: true };
+    s.winner = 'jack'; s.phase = 'ended'; s.message = 'جک از شهر گریخت.'; log(s, 'game-end', { winner: 'jack', reason: 'escape' }); return { ok: true };
   }
   function accuse(s, charId) {
     if (actor(s) !== 'detective' || s.phase !== 'activation') return { ok: false, error: 'اتهام در نوبت کارآگاه انجام می‌شود.' };
-    if (charId === s.jackId) { s.winner = 'detective'; s.phase = 'ended'; s.message = 'اتهام درست بود؛ کارآگاه برنده شد.'; return { ok: true }; }
-    s.winner = 'jack'; s.phase = 'ended'; s.message = 'اتهام اشتباه بود؛ جک از آشفتگی استفاده کرد و گریخت.'; return { ok: true };
+    log(s, 'accuse', { side: 'detective', character: charId, correct: charId === s.jackId });
+    if (charId === s.jackId) { s.winner = 'detective'; s.phase = 'ended'; s.message = 'اتهام درست بود؛ کارآگاه برنده شد.'; log(s, 'game-end', { winner: 'detective', reason: 'correct-accusation' }); return { ok: true }; }
+    s.winner = 'jack'; s.phase = 'ended'; s.message = 'اتهام اشتباه بود؛ جک از آشفتگی استفاده کرد و گریخت.'; log(s, 'game-end', { winner: 'jack', reason: 'wrong-accusation' }); return { ok: true };
   }
   function cpuAction(s) {
     if (s.phase !== 'activation') return s;
     var side = actor(s);
-    if (side === 'jack' && s.lastWitness === false) { var hidden = character(s, s.jackId), hiddenCell = hidden && byId(hidden.pos); if (hiddenCell && hiddenCell.exit && s.blockedExits.indexOf(hidden.pos) < 0) { s.winner = 'jack'; s.phase = 'ended'; s.message = 'جک در تاریکی از شهر گریخت.'; return s; } }
+    if (side === 'jack' && s.lastWitness === false) { var hidden = character(s, s.jackId), hiddenCell = hidden && byId(hidden.pos); if (hiddenCell && hiddenCell.exit && s.blockedExits.indexOf(hidden.pos) < 0) { s.winner = 'jack'; s.phase = 'ended'; s.message = 'جک در تاریکی از شهر گریخت.'; log(s, 'game-end', { winner: 'jack', reason: 'escape' }); return s; } }
     if (side === 'detective') { var candidates = s.characters.filter(function (c) { return c.suspect; }); if (candidates.length === 1) { accuse(s, candidates[0].id); return s; } }
     var available = s.cards.filter(function (id) { return s.used.indexOf(id) < 0; });
     if (!available.length) return finish(s);

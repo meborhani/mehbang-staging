@@ -32,6 +32,7 @@
     <section id="game" class="game-screen" hidden>
       <header class="topbar">
         <button class="round-button" data-back aria-label="بازگشت به هاب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.8 4.8 7.6 12l7.2 7.2M8 12h11"/></svg></button>
+        <button class="round-button history-button" data-open-history aria-label="روند بازی" title="روند بازی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h2M5 12h2M5 18h2M10 6h9M10 12h9M10 18h9"/><circle cx="5" cy="6" r=".7"/><circle cx="5" cy="12" r=".7"/><circle cx="5" cy="18" r=".7"/></svg></button>
         <div class="top-title"><strong>مستر جک</strong><small id="roleLabel">کارآگاه</small></div>
         <div class="round-counter"><small>دور</small><b id="roundLabel">۱ / ۸</b></div>
         <button class="round-button help-button" data-help aria-label="آموزش"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M12.8 12.4a3.4 3.4 0 1 1 5.7 2.5c-1.5 1.3-2.5 1.9-2.5 4"/><path d="M16 23.2v.2"/></svg></button>
@@ -75,8 +76,9 @@
       <div id="helpTutorial" class="help-content" hidden><div id="tutorialCard" class="tutorial-card"></div><div class="tutorial-progress"><span id="tutorialProgress"></span></div><div class="tutorial-controls"><button class="secondary-button" data-tutorial-prev>قبلی</button><button class="primary-button" data-tutorial-next>ادامه</button></div></div>
     </dialog>
 
+    <dialog id="historyDialog" class="modal history-modal"><button class="modal-close" data-close aria-label="بستن">×</button><p class="eyebrow">ثبت کامل رویدادها · از شروع تا پایان</p><h2>روند بازی</h2><div id="historySummary" class="history-summary"></div><ol id="historyEvents" class="history-events"></ol></dialog>
     <dialog id="privateDialog" class="modal private-modal"><p class="eyebrow">اطلاعات محرمانه</p><h2 id="privateTitle">نوبت بازیکن بعدی</h2><p id="privateText"></p><div id="privateCard"></div><button class="primary-button" data-private-continue>ادامه</button></dialog>
-    <dialog id="resultDialog" class="modal result-modal"><p class="eyebrow">پایان بازی</p><h2 id="resultTitle"></h2><p id="resultText"></p><button class="primary-button" data-new-game>بازی دوباره</button><button class="secondary-button" data-back>بازگشت به هاب</button></dialog>
+    <dialog id="resultDialog" class="modal result-modal"><p class="eyebrow">پایان بازی</p><h2 id="resultTitle"></h2><p id="resultText"></p><button class="secondary-button" data-open-history>مشاهدهٔ روند کامل بازی</button><button class="primary-button" data-new-game>بازی دوباره</button><button class="secondary-button" data-back>بازگشت به هاب</button></dialog>
   </main>
 </body>
 </html>
