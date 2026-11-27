@@ -229,6 +229,6 @@
     legalMoves: legalMoves, litCells: litCells, isSeen: isSeen,
     choose: choose, move: move, ability: ability, skipAbility: skipAbility,
     startNextRound: startNextRound, escape: escape, accuse: accuse, cpuAction: cpuAction,
-    clone: clone, characters: chars
+    clone: clone, finish: finish, characters: chars
   };
 }());

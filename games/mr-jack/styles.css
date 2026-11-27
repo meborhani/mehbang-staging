@@ -83,3 +83,5 @@
 .result-modal [data-open-history]{margin-top:8px}
 @media(max-height:720px){.board-wrap{width:min(100%,44dvh,calc(100vw - 24px),480px);padding:7px}.board-heading{top:10px}.board-legend{bottom:9px}.suspect-chip{height:56px}.suspect-chip .suspect-portrait{width:36px;height:36px}.character-card{height:62px}.character-card .card-portrait{width:44px;height:44px;flex-basis:44px}.action-buttons button{min-height:48px}}
 @media(max-width:370px){.board-wrap{width:min(100%,44dvh,calc(100vw - 18px),480px)}.character-card .card-name b{font-size:11px}.character-card .card-name small{font-size:9px}}
+
+.online-clock{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:30px;border:1px solid #d9b76b;border-radius:18px;color:#ffe4a1;background:#20170f;font-weight:900;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 8px #e5ad4222}.online-clock[data-low="1"]{color:#ff7e68;border-color:#d95a3d}

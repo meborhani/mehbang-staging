@@ -4,6 +4,7 @@
   var $ = function (s, root) { return (root || document).querySelector(s); };
   var $$ = function (s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
   var params = new URLSearchParams(location.search), profileName = params.get('player') || 'بازیکن';
+  var online = params.get('online') === '1', onlineView = null, onlineOffset = 0, onlineTimer = 0;
   var mode = 'cpu', role = 'detective', game = null, tutorialMode = false, tutorialStep = 0;
   var selectedSuspect = null, lastActor = null, handoffOpen = false, goodleyMoves = [], goodleyPerson = null;
   var saveKey = 'mb-mr-jack-save-v1', historyKey = 'mb-mr-jack-history-v1', cpuTimer = 0, reportSent = false;
@@ -21,7 +22,7 @@
   function fa(n) { try { return new Intl.NumberFormat('fa-IR').format(n); } catch (_) { return String(n); } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function char(id) { return E.characters.find(function (c) { return c.id === id; }); }
-  function stateSave() { if (!game || tutorialMode) return; try { localStorage.setItem(saveKey, JSON.stringify(game)); } catch (_) {} }
+  function stateSave() { if (!game || tutorialMode || online) return; try { localStorage.setItem(saveKey, JSON.stringify(game)); } catch (_) {} }
   function showGame() { $('#setup').hidden = true; $('#game').hidden = false; $('#app').dataset.phase = 'game'; }
   function showSetup() { $('#game').hidden = true; $('#setup').hidden = false; $('#app').dataset.phase = 'setup'; }
   function toggleSelected(list, selector, key) { $$(selector, list).forEach(function (b) { b.classList.toggle('selected', b.dataset[key] === list.dataset.value); }); }
@@ -29,6 +30,7 @@
   $$('.role-choice').forEach(function (b) { b.addEventListener('click', function () { role = b.dataset.role; $$('.role-choice').forEach(function (x) { x.classList.toggle('selected', x === b); }); }); });
 
   function startGame(asTutorial) {
+    if (online && !asTutorial) return;
     tutorialMode = !!asTutorial; game = E.newGame({ mode: mode, role: role });
     game.gameId = 'mrjack-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); game.startedAt = Date.now(); game.playerName = profileName;
     if (tutorialMode) { game.mode = 'cpu'; game.humanSide = 'detective'; }
@@ -52,8 +54,8 @@
   function allLegalMoves(id) {
     var moves = E.legalMoves(game, id).slice();
     if (E.actor(game) === 'detective') {
-      var j = E.character(game, game.jackId), original = j.pos; j.pos = null;
-      moves = moves.concat(E.legalMoves(game, id).filter(function (x) { return x === original; })); j.pos = original;
+      if (game.jackId) { var j = E.character(game, game.jackId); if (j) { var original = j.pos; j.pos = null; moves = moves.concat(E.legalMoves(game, id).filter(function (x) { return x === original; })); j.pos = original; } }
+      else if (online) game.characters.forEach(function (p) { if (p.id !== id && moves.indexOf(p.pos) < 0) {var old=p.pos;p.pos=null;var can=E.legalMoves(game,id).indexOf(old)>=0;p.pos=old;if(can)moves.push(old);} });
     }
     return moves;
   }
@@ -125,12 +127,13 @@
   function historyActor(side) {
     if (!side) return '';
     if (game.mode === 'local') return side === 'jack' ? 'بازیکن جک' : 'بازیکن کارآگاه';
+    if (game.mode === 'online') return side === game.humanSide ? (game.playerName || profileName) : ((game.opponentName || 'حریف'));
     return side === game.humanSide ? (game.playerName || profileName) : 'رایانه';
   }
   function cellName(id) { return String(id || '—').replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[+d]; }); }
   function eventText(ev) {
     var who = historyActor(ev.side), name = ev.character && char(ev.character) ? char(ev.character).name : '';
-    if (ev.type === 'start') return ev.mode === 'local' ? 'شروع بازی دونفرهٔ محلی · دو نقش کارآگاه و مستر جک' : 'شروع بازی · نقش شما: ' + (ev.humanSide === 'jack' ? 'مستر جک' : 'کارآگاه') + ' · حریف: رایانه';
+    if (ev.type === 'start') return ev.mode === 'local' ? 'شروع بازی دونفرهٔ محلی · دو نقش کارآگاه و مستر جک' : ev.mode === 'online' ? 'شروع بازی آنلاین · نقش‌ها به‌صورت تصادفی تعیین شدند' : 'شروع بازی · نقش شما: ' + (ev.humanSide === 'jack' ? 'مستر جک' : 'کارآگاه') + ' · حریف: رایانه';
     if (ev.type === 'resume') return 'بازی ذخیره‌شده از این نقطه ادامه یافت.';
     if (ev.type === 'round-start') return 'شروع دور ' + fa(ev.round) + (who ? ' · آغازگر: ' + who : '');
     if (ev.type === 'choose') return (who ? who + ': ' : '') + 'انتخاب شخصیت «' + name + '»';
@@ -182,6 +185,7 @@
   function render() {
     if (!game) return;
     $('#roundLabel').textContent = fa(game.round) + ' / ۸';
+    var clock=$('#onlineClock');clock.hidden=!online||!onlineView||!onlineView.sv||!onlineView.sv.dl; if(!clock.hidden){var left=Math.max(0,Math.ceil((onlineView.sv.dl-(Date.now()+onlineOffset))/1000));clock.textContent=fa(left);clock.dataset.low=left<=10?'1':'0';}
     $('#roleLabel').textContent = game.mode === 'local' ? 'دونفرهٔ محلی' : game.humanSide === 'jack' ? 'مستر جک' : 'کارآگاه';
     var side = E.actor(game), human = game.mode === 'local' || side === game.humanSide;
     $('#turnActor').textContent = game.phase === 'witness' ? 'فراخوان شاهدان' : side === 'jack' ? 'نوبت مستر جک' : 'نوبت کارآگاه';
@@ -195,7 +199,7 @@
     $('#accuseButton').textContent = selectedSuspect ? 'اتهام به ' + char(selectedSuspect).name : 'اتهام به مظنون انتخاب‌شده';
     renderBoard(); renderSuspects(); renderCards(); renderAbility(); renderHistory();
     if (game.phase === 'ended' && !$('#resultDialog').open) showResult();
-    if (!tutorialMode && game.mode === 'cpu' && !human && game.phase === 'activation' && !game.winner) runCpu();
+    if (!tutorialMode && !online && game.mode === 'cpu' && !human && game.phase === 'activation' && !game.winner) runCpu();
     if (game.mode === 'local' && side && lastActor && side !== lastActor && !handoffOpen && game.phase === 'activation') showHandoff(side, false);
     if (side) lastActor = side;
     stateSave();
@@ -218,12 +222,12 @@
     $('#resultTitle').textContent = game.winner === 'jack' ? 'مستر جک پیروز شد' : 'کارآگاه پیروز شد';
     var events = game.history || [], moves = events.filter(function (ev) { return ev.type === 'move'; }).length, won = game.winner === game.humanSide;
     $('#resultText').textContent = game.message + (game.mode === 'cpu' ? (didWin ? ' این بازی را تو بردی.' : ' این بازی را رایانه برد.') : '') + ' نتیجه: ' + (won ? '۱–۰' : '۰–۱') + ' · دور ' + fa(game.round) + ' · ' + fa(moves) + ' جابه‌جایی.';
-    if (game.winner === 'jack') $('#resultText').textContent += ' هویت جک: ' + char(game.jackId).name + ' بود.';
+    if (game.winner === 'jack' && game.jackId) $('#resultText').textContent += ' هویت جک: ' + char(game.jackId).name + ' بود.';
     if (!reportSent && !tutorialMode) {
       reportSent = true; game.reportSent = true;
-      var report = makeReport(), record = { id: game.gameId, when: new Date().toLocaleDateString('fa-IR'), won: won, winner: game.winner, round: game.round, report: report };
+      var report = game.report || makeReport(), record = { id: game.gameId, when: new Date().toLocaleDateString('fa-IR'), won: won, winner: game.winner, round: game.round, report: report };
       try { var prior = JSON.parse(localStorage.getItem(historyKey) || '[]'); if (!Array.isArray(prior)) prior = []; if (!prior.some(function (x) { return x.id === record.id; })) { prior.push(record); localStorage.setItem(historyKey, JSON.stringify(prior.slice(-30))); } } catch (_) {}
-      if (parent !== window) parent.postMessage({ type: 'mrjack:report', report: report, result: report.res === 0 ? 'w' : 'l', gameId: game.gameId, opponents: report.names.slice(1), online: false }, location.origin);
+      if (parent !== window) parent.postMessage({ type: 'mrjack:report', report: report, result: game.winner === game.humanSide ? 'w' : 'l', gameId: game.gameId, opponents: report.names.filter(function(n){return n!==game.playerName;}), online: online }, location.origin);
       stateSave();
     }
     if (!$('#resultDialog').open) $('#resultDialog').showModal();
@@ -253,20 +257,29 @@
   $('[data-tutorial-next]').addEventListener('click', function () { if (tutorialStep < tutorialSteps.length - 1) tutorialStep++; else { $('#helpDialog').close(); tutorialMode = false; } drawTutorial(); });
   $('[data-tutorial-prev]').addEventListener('click', function () { tutorialStep = Math.max(0, tutorialStep - 1); drawTutorial(); });
 
+  function sendOnline(action) { if (!online || !parent || parent === window) return false; parent.postMessage({type:'mrjack:action',action:action},location.origin); return true; }
+  function acceptOnlineView(v) {
+    if (!v || !v.x) return; var oldAlibi=game&&game.alibi; onlineView=v; onlineOffset=(+v.now||Date.now())-Date.now();
+    game=v.x; game.mode='online'; game.humanSide=v.role; game.playerName=(v.names||[])[v.you]||profileName;
+    game.opponentName=(v.names||[]).filter(function(_,i){return i!==v.you})[0]||'حریف'; game.seat=v.you; game.gameId=(v.rp&&v.rp.gid)||('mrjack-room-'+v.you); game.reportSent=reportSent;
+    selectedSuspect=null; if(v.rp)game.report=v.rp; showGame(); render(); if(game.alibi&&!oldAlibi&&game.phase!=='ended'&&game.humanSide===E.actor(game)){var aName=char(game.alibi);$('#privateTitle').textContent='کارت سرنخ شرلوک';$('#privateText').textContent='این اطلاعات خصوصی فقط برای نقش فعال نمایش داده می‌شود.';$('#privateCard').innerHTML='<div class="private-card">'+esc(aName&&aName.name||'سرنخ')+'</div>';if(!$('#privateDialog').open)$('#privateDialog').showModal();}
+  }
+  if (online) { window.addEventListener('message',function(ev){if(ev.origin!==location.origin||!ev.data)return;if(ev.data.type==='mrjack:state')acceptOnlineView(ev.data.view);if(ev.data.type==='mrjack:resumed'&&onlineView)parent.postMessage({type:'mrjack:ready'},location.origin);}); parent.postMessage({type:'mrjack:ready'},location.origin); onlineTimer=setInterval(function(){if(game&&onlineView){var c=$('#onlineClock');if(!c.hidden){var left=Math.max(0,Math.ceil((onlineView.sv.dl-(Date.now()+onlineOffset))/1000));c.textContent=fa(left);c.dataset.low=left<=10?'1':'0';}}},250); }
+
   $('#cityBoard').addEventListener('click', function (e) {
     if (!game || handoffOpen) return;
     var token = e.target.closest('[data-token]');
     if (token) {
       var id = token.dataset.token;
       if (game.phase === 'ability' && game.activeCard === 'goodley') { goodleyPerson = id === 'goodley' ? null : id; game.selected = goodleyPerson; renderBoard(); renderAbility(); return; }
-      if ((game.phase === 'move' || game.phase === 'gull-move') && E.actor(game) === 'detective' && id === game.jackId) { var caught = E.move(game, game.activeCard, E.character(game, id).pos); if (!caught.ok) game.message = caught.error; render(); return; }
-      if (game.phase === 'activation' && game.cards.indexOf(id) >= 0) { if (game.mode === 'local' || E.actor(game) === game.humanSide) { if (E.choose(game, id)) render(); } return; }
+      if ((game.phase === 'move' || game.phase === 'gull-move') && E.actor(game) === 'detective' && (id === game.jackId || (online && E.actor(game)===game.humanSide))) { if(online)sendOnline({a:'move',id:game.activeCard,to:E.character(game,id).pos}); else { var caught = E.move(game, game.activeCard, E.character(game, id).pos); if (!caught.ok) game.message = caught.error; render(); } return; }
+      if (game.phase === 'activation' && game.cards.indexOf(id) >= 0) { if (game.mode === 'local' || E.actor(game) === game.humanSide) { if(online)sendOnline({a:'choose',id:id}); else if (E.choose(game, id)) render(); } return; }
       if (game.phase === 'activation') { selectedSuspect = id; renderSuspects(); return; }
     }
     var cell = e.target.closest('[data-cell]'); if (!cell) return;
     var pos = cell.dataset.cell;
     if ((game.phase === 'move' || game.phase === 'gull-move') && cell.classList.contains('legal')) {
-      var result = E.move(game, game.activeCard, pos); if (!result.ok) game.message = result.error; render(); return;
+      if(online)sendOnline({a:'move',id:game.activeCard,to:pos}); else {var result = E.move(game, game.activeCard, pos); if (!result.ok) game.message = result.error; render();} return;
     }
     if (game.phase === 'ability' && game.activeCard === 'goodley') {
       if (!goodleyPerson) { var who = game.characters.find(function (p) { return p.pos === pos && p.id !== 'goodley'; }); if (who) { goodleyPerson = who.id; game.selected = who.id; renderBoard(); } }
@@ -281,22 +294,22 @@
     }
   });
   $('#suspectList').addEventListener('click', function (e) { var b = e.target.closest('[data-suspect]'); if (!b || !game || !E.character(game, b.dataset.suspect).suspect) return; selectedSuspect = b.dataset.suspect; renderSuspects(); renderCards(); $('#accuseButton').hidden = !(game.phase === 'activation' && E.actor(game) === 'detective' && (game.mode === 'local' || E.actor(game) === game.humanSide)); $('#accuseButton').textContent = 'اتهام به ' + char(selectedSuspect).name; });
-  $('#characterCards').addEventListener('click', function (e) { var b = e.target.closest('[data-card]'); if (b && !b.disabled && E.choose(game, b.dataset.card)) render(); });
+  $('#characterCards').addEventListener('click', function (e) { var b = e.target.closest('[data-card]'); if (b && !b.disabled) {if(online)sendOnline({a:'choose',id:b.dataset.card});else if(E.choose(game,b.dataset.card))render();} });
   $('#abilityTools').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-gull-move')) { E.skipAbility(game); render(); return; }
-    if (b.dataset.gullSwap) { var r = E.ability(game, { other: b.dataset.gullSwap }); if (!r.ok) game.message = r.error; render(); return; }
-    if (b.dataset.watson != null) { E.ability(game, { direction: +b.dataset.watson }); render(); return; }
-    if (b.hasAttribute('data-smith')) { var sels = $$('select', $('#abilityTools')); var r1 = E.ability(game, { from: sels[0].value, to: sels[1].value }); if (!r1.ok) game.message = r1.error; render(); return; }
-    if (b.dataset.lestrade) { var r2 = E.ability(game, { from: game.blockedExits[0], to: b.dataset.lestrade }); if (!r2.ok) game.message = r2.error; render(); return; }
-    if (b.hasAttribute('data-bert')) { var dest = $('select', $('#abilityTools')).value; var r3 = E.ability(game, { from: game.holes[0], to: dest }); if (!r3.ok) game.message = r3.error; render(); return; }
-    if (b.hasAttribute('data-holmes')) { var r4 = E.ability(game, {}); if (r4.ok) { game.message = 'کارت سرنخ برداشته شد؛ این اطلاعات را برای خودت نگه دار.'; $('#privateTitle').textContent = 'کارت سرنخ شرلوک'; $('#privateText').textContent = 'این کارت یکی از شخصیت‌ها را نشان می‌دهد؛ در بازی دونفره گوشی را فقط به بازیکن جاری بده.'; $('#privateCard').innerHTML = '<div class="private-card">' + esc(char(game.alibi).name) + '</div>'; if (!$('#privateDialog').open) $('#privateDialog').showModal(); } render(); return; }
-    if (b.hasAttribute('data-goodley-done')) { if (goodleyMoves.length) { goodleyMoves.slice().reverse().forEach(function (m) { var p = E.character(game, m.id); if (p) p.pos = m.from; }); E.ability(game, { moves: goodleyMoves }); } else E.skipAbility(game); goodleyMoves = []; render(); return; }
-    if (b.hasAttribute('data-skip-ability')) { E.skipAbility(game); render(); }
+    if (b.hasAttribute('data-gull-move')) { if(online)sendOnline({a:'skip'});else E.skipAbility(game); render(); return; }
+    if (b.dataset.gullSwap) { if(online)sendOnline({a:'ability',data:{other:b.dataset.gullSwap}});else {var r = E.ability(game, { other: b.dataset.gullSwap }); if (!r.ok) game.message = r.error;} render(); return; }
+    if (b.dataset.watson != null) { if(online)sendOnline({a:'ability',data:{direction:+b.dataset.watson}});else E.ability(game, { direction: +b.dataset.watson }); render(); return; }
+    if (b.hasAttribute('data-smith')) { var sels = $$('select', $('#abilityTools')); if(online)sendOnline({a:'ability',data:{from:sels[0].value,to:sels[1].value}});else {var r1 = E.ability(game, { from: sels[0].value, to: sels[1].value }); if (!r1.ok) game.message = r1.error;} render(); return; }
+    if (b.dataset.lestrade) { if(online)sendOnline({a:'ability',data:{from:game.blockedExits[0],to:b.dataset.lestrade}});else {var r2 = E.ability(game, { from: game.blockedExits[0], to: b.dataset.lestrade }); if (!r2.ok) game.message = r2.error;} render(); return; }
+    if (b.hasAttribute('data-bert')) { var dest = $('select', $('#abilityTools')).value; if(online)sendOnline({a:'ability',data:{from:game.holes[0],to:dest}});else {var r3 = E.ability(game, { from: game.holes[0], to: dest }); if (!r3.ok) game.message = r3.error;} render(); return; }
+    if (b.hasAttribute('data-holmes')) { if(online){sendOnline({a:'ability',data:{}});return;} var r4 = E.ability(game, {}); if (r4.ok) { game.message = 'کارت سرنخ برداشته شد؛ این اطلاعات را برای خودت نگه دار.'; $('#privateTitle').textContent = 'کارت سرنخ شرلوک'; $('#privateText').textContent = 'این کارت یکی از شخصیت‌ها را نشان می‌دهد؛ در بازی دونفره گوشی را فقط به بازیکن جاری بده.'; $('#privateCard').innerHTML = '<div class="private-card">' + esc(char(game.alibi).name) + '</div>'; if (!$('#privateDialog').open) $('#privateDialog').showModal(); } render(); return; }
+    if (b.hasAttribute('data-goodley-done')) { if(online){if(goodleyMoves.length)sendOnline({a:'ability',data:{moves:goodleyMoves}});else sendOnline({a:'skip'});}else if (goodleyMoves.length) { goodleyMoves.slice().reverse().forEach(function (m) { var p = E.character(game, m.id); if (p) p.pos = m.from; }); E.ability(game, { moves: goodleyMoves }); } else E.skipAbility(game); goodleyMoves = []; render(); return; }
+    if (b.hasAttribute('data-skip-ability')) { if(online)sendOnline({a:'skip'});else E.skipAbility(game); render(); }
   });
-  $('[data-next-round]').addEventListener('click', function () { E.startNextRound(game); selectedSuspect = null; render(); });
-  $('[data-escape]').addEventListener('click', function () { var r = E.escape(game, game.jackId); if (!r.ok) game.message = r.error; render(); });
-  $('[data-accuse]').addEventListener('click', function () { if (!selectedSuspect) return; var r = E.accuse(game, selectedSuspect); if (!r.ok) game.message = r.error; selectedSuspect = null; render(); });
+  $('[data-next-round]').addEventListener('click', function () { if(online)sendOnline({a:'next-round'});else {E.startNextRound(game); selectedSuspect = null; render();} });
+  $('[data-escape]').addEventListener('click', function () { if(online)sendOnline({a:'escape'});else {var r = E.escape(game, game.jackId); if (!r.ok) game.message = r.error; render();} });
+  $('[data-accuse]').addEventListener('click', function () { if (!selectedSuspect) return; if(online)sendOnline({a:'accuse',id:selectedSuspect});else {var r = E.accuse(game, selectedSuspect); if (!r.ok) game.message = r.error; selectedSuspect = null; render();} });
   $('[data-new-game]').addEventListener('click', function () { $('#resultDialog').close(); startGame(false); });
 
   $('#helpPeople').innerHTML = E.characters.map(function (c) { return '<article class="person-help" style="--card-color:' + c.color + '"><i>' + esc(c.mark) + '</i><div><h3>' + esc(c.name) + ' · ' + esc(c.ability) + '</h3><p>' + esc(c.about) + '</p></div></article>'; }).join('');
