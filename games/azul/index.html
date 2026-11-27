@@ -409,7 +409,6 @@ body[data-azul-theme] #app .play-area #put-floor{inset:auto auto 0 50%!important
 body[data-azul-theme] #app .player-area{background:var(--azul-panel)!important;border-color:var(--azul-accent)!important;box-shadow:0 2px 7px #09272c33!important}
 body[data-azul-theme] #app .player-area.azul-my-turn{outline:2px solid var(--azul-accent);outline-offset:-2px}
 body[data-azul-theme] #app .player-area.azul-my-turn:after{display:none!important}
-body[data-azul-theme] #app .wall-cell.empty:after{opacity:.22!important}
 body[data-azul-theme] #app .status,body[data-azul-theme] #app .status span{color:var(--azul-ink)!important;text-shadow:none!important}
 /* The two ceramic layouts share the board markup and keep their own palette. */
 body[data-azul-theme="petrol"]{--azul-heading:#114b4b;--azul-heading-ink:#fff1d6;--azul-line:#d2ac63}
@@ -483,25 +482,6 @@ body[data-azul-theme] #app #factories .fnum{
   border:1px solid var(--azul-rim)!important;
   background:var(--azul-heading)!important;color:var(--azul-heading-ink)!important;
   text-shadow:none!important;
-}
-body[data-azul-theme] #app .tile{
-  border-radius:20%!important;border:1px solid #ffffff68!important;
-  background:linear-gradient(150deg,#ffffff38,transparent 48%,#0005),var(--azul-piece)!important;
-  box-shadow:inset 0 1px 2px #fff7,0 1px 3px #1d231f60!important
-}
-body[data-azul-theme] #app .tile[data-c="0"]{--azul-piece:#134ca3}
-body[data-azul-theme] #app .tile[data-c="1"]{--azul-piece:#aa231f}
-body[data-azul-theme] #app .tile[data-c="2"]{--azul-piece:#a76100}
-body[data-azul-theme] #app .tile[data-c="3"]{--azul-piece:#00787b}
-body[data-azul-theme] #app .tile[data-c="4"]{--azul-piece:#22242a}
-body[data-azul-theme] #app .tile::after{
-  content:attr(data-symbol)!important;display:block!important;
-  color:#fff4d8;font-size:clamp(9px,3.2vw,22px);line-height:1;
-  text-shadow:0 1px 1px #0006
-}
-body[data-azul-theme] #app .tile.selected{
-  outline:2px solid #fff7d8!important;box-shadow:0 0 0 3px #c08b34!important;
-  filter:none!important;transform:scale(1.08)!important
 }
 body[data-azul-theme] #app .player-area{
   background:radial-gradient(ellipse at top,#fffaf0,transparent 74%),linear-gradient(140deg,#fff0d3,#f2ddbd)!important;
