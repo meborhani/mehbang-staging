@@ -74,9 +74,11 @@ function renderPlayers() {
   $('players').innerHTML = state.players.map((player, index) => {
     const ring = player.ring ? ringInfo(player.ring) : null;
     const stateText = state.ended ? 'پایان بازی' : index === state.active ? (player.human ? 'نوبت شما' : 'در حال بازی') : 'آماده';
+    const groups = CARD_TYPES.map(type => ({ type, top: topCard(player.vault, type.id), count: player.vault.filter(card => card.type === type.id).length })).filter(group => group.top);
+    const preview = groups.length ? `<div class="player-vault-preview" aria-label="کارت‌های مخزن ${escapeHtml(player.name)}">${groups.map(({type,top,count}) => `<span class="vault-thumb" title="${type.name}، ارزش ${fa(top.value)}، ${fa(count)} کارت"><img src="assets/cards/${type.id}.webp" alt="${type.name}"><b>${fa(top.value)}</b></span>`).join('')}</div>` : '<div class="player-vault-empty">مخزن خالی</div>';
     return `<button type="button" class="player-card ${index === state.active && !state.ended ? 'active' : ''} ${ring ? 'has-ring' : ''}" data-player-vault="${index}" aria-label="دیدن زمین ${escapeHtml(player.name)}">
-      <div class="avatar">${escapeHtml(player.name.slice(0, 1))}</div><div class="player-meta"><div class="player-name">${faName(player)}</div><div class="player-stats"><span>امتیاز</span><b class="player-score">${fa(score(player, state.ended))}</b><span class="player-state">${stateText}</span></div></div>
-      ${ring ? `<img class="player-ring" src="assets/rings/${ring.id}.webp" title="${ring.name}: ${ring.text}" alt="انگشتر ${ring.name}">` : ''}</button>`;
+      <div class="avatar">${escapeHtml(player.name.slice(0, 1))}</div><div class="player-meta"><div class="player-name">${faName(player)}</div><div class="player-stats"><span>امتیاز</span><b class="player-score">${fa(score(player, state.ended))}</b><span class="player-state">${stateText}</span></div>${preview}</div>
+      ${ring ? `<span class="player-ring" data-player-ring="${index}" role="button" tabindex="0" aria-label="قابلیت انگشتر ${ring.name}"><img src="assets/rings/${ring.id}.webp" alt=""><b>${ring.name}</b></span>` : ''}</button>`;
   }).join('');
 }
 function renderVault() {
@@ -127,7 +129,8 @@ function ask(actorIndex, title, description, choices, botPicker = null, choiceRe
   state.pendingChoices = choices;
   return new Promise(resolve => {
     state.choiceResolver = resolve;
-    const body = `${description ? `<p>${description}</p>` : ''}<div class="choice-grid">${choices.map((choice, index) => `<button class="choice-btn" data-modal-choice="${index}">${choiceRenderer ? choiceRenderer(choice) : `<span><b>${escapeHtml(choice.label)}</b></span>`}</button>`).join('')}</div>`;
+    const ownVault = actorIndex === 0 && ['خنجر','اسطرلاب','نعل','رند و نعل','نقشه'].includes(title) ? `<section class="decision-vault"><b>مخزن گنج تو · امتیاز ${fa(score(state.players[actorIndex], true))}</b><div class="decision-vault-row">${tops(state.players[actorIndex].vault).map(card => cardMarkup(card)).join('') || '<small>هنوز کارتی نداری</small>'}</div></section>` : '';
+    const body = `${description ? `<p>${description}</p>` : ''}${ownVault}<div class="choice-grid">${choices.map((choice, index) => `<button class="choice-btn" data-modal-choice="${index}">${choiceRenderer ? choiceRenderer(choice) : `<span><b>${escapeHtml(choice.label)}</b></span>`}</button>`).join('')}</div>`;
     modalOpen(title, body, true);
   });
 }
@@ -137,7 +140,10 @@ function chooseBest(choices, scoreFn) {
   choices.forEach((choice, index) => { const value = scoreFn(choice); if (value > bestScore) { bestScore = value; bestIndex = index; } });
   return bestIndex;
 }
-function cardChoiceMarkup(choice) { return `${cardMarkup(choice.card)}<span><b>${escapeHtml(choice.label)}</b><small>${escapeHtml(choice.sub || '')}</small></span>`; }
+function cardChoiceMarkup(choice, showEffect = false) {
+  const type = typeInfo(choice.card.type);
+  return `${cardMarkup(choice.card)}<span class="choice-copy"><b>${escapeHtml(choice.label)}</b><small>${escapeHtml(choice.sub || `ارزش ${fa(choice.card.value)}`)}</small>${showEffect ? `<small class="choice-effect">${escapeHtml(type.effect)}</small>` : ''}</span>`;
+}
 function showNotice(title, html) {
   if (!activeIsHuman()) return new Promise(resolve => setTimeout(resolve, 650));
   state.pendingChoices = [true];
@@ -177,10 +183,12 @@ async function burnTurn(actor, incoming, reason = 'سوخت') {
     addToBurn(lost);
     log(`${reason}؛ فرش ${fa(saved.length)} کارت پیش از خودش را نگه داشت و ${fa(lost.length)} کارت سوخت.`, actor);
     $('hint').textContent = `فرش ${fa(saved.length)} کارت پیش از خودش را نجات داد.`;
+    await showNotice('نوبت سوخت؛ فرش بخشی از گنج را نجات داد', `<p>${escapeHtml(reason)}. کارت تکراری «${typeInfo(incoming.type).name}» رو شد.</p><p>${fa(saved.length)} کارت پیش از فرش نجات پیدا کرد و ${fa(lost.length)} کارت به سوخته‌ها رفت.</p><div class="choice-grid">${lost.map(card => cardMarkup(card)).join('')}</div>`);
   } else {
     addToBurn([...state.treasure, incoming]);
     log(`${reason}؛ ${fa(state.treasure.length + 1)} کارت این نوبت به سوخته‌ها رفت.`, actor);
     $('hint').textContent = 'کارت تکراری بود؛ گنج این نوبت سوخت.';
+    await showNotice('نوبت سوخت', `<p>${escapeHtml(reason)}؛ نماد «${typeInfo(incoming.type).name}» برای بار دوم رو شد.</p><p>کارت‌های این نوبت سوختند و به دستهٔ سوخته‌ها رفتند:</p><div class="choice-grid">${state.treasure.concat(incoming).map(card => cardMarkup(card)).join('')}</div>`);
   }
   state.treasure = [];
   render();
@@ -314,7 +322,7 @@ async function mapAbility(actor, context) {
   const options = shuffle(state.burn).slice(0, Math.min(3, state.burn.length));
   const choices = options.map(card => ({ card, label: typeInfo(card.type).name, sub: `ارزش ${fa(card.value)}` }));
   const choice = await ask(actor, 'نقشه', 'یک کارت از میان کارت‌های سوخته را انتخاب کن و در منطقهٔ گنج بازی کن.', choices,
-    list => chooseBest(list, item => state.treasure.some(card => card.type === item.card.type) ? -100 + item.card.value : item.card.value), item => cardChoiceMarkup(item));
+    list => chooseBest(list, item => state.treasure.some(card => card.type === item.card.type) ? -100 + item.card.value : item.card.value), item => cardChoiceMarkup(item, true));
   if (!choice) return;
   removeVaultCard({ vault: state.burn }, choice.card);
   currentSequenceExtra(context);
@@ -397,14 +405,31 @@ function openPlayerVault(index) {
   const ring = player.ring ? ringInfo(player.ring) : null;
   modalOpen(`زمین ${escapeHtml(player.name)}`, `${ring ? `<div class="ring-choice"><img src="assets/rings/${ring.id}.webp" alt="انگشتر ${ring.name}"><div><b>انگشتر ${ring.name}</b><p>${ring.text}</p></div></div>` : ''}${cards}<p>امتیاز فعلی: ${fa(score(player, state.ended))} · تعداد کارت‌ها: ${fa(player.vault.length)}</p>`);
 }
+function openRingInfo(index) {
+  const player = state.players[index], ring = player?.ring && ringInfo(player.ring);
+  if (!player || !ring) return;
+  modalOpen(`انگشتر ${ring.name}`, `<div class="ring-choice ring-detail"><img src="assets/rings/${ring.id}.webp" alt="انگشتر ${ring.name}"><div><b>${escapeHtml(ring.name)} · ${escapeHtml(player.name)}</b><p>${escapeHtml(ring.text)}</p><small>این قابلیت تا پایان بازی برای این بازیکن فعال است.</small></div></div>`);
+}
 function showBurnPile() {
   const sorted = [...state.burn].sort((a,b) => CARD_TYPES.findIndex(t=>t.id===a.type)-CARD_TYPES.findIndex(t=>t.id===b.type) || a.value-b.value);
   modalOpen('دستهٔ سوخته‌ها', sorted.length ? `<p>${fa(sorted.length)} کارت در این دسته است.</p><div class="choice-grid">${sorted.map(card=>cardMarkup(card)).join('')}</div>` : '<p>دستهٔ سوخته‌ها خالی است.</p>');
 }
 function persistGame(result) {
   const saved = JSON.parse(localStorage.getItem('zk-history') || '[]');
-  saved.unshift({ date: new Date().toISOString(), scores: result.scores, winners: result.winners, advanced: state.advanced, turns: state.turn, log: state.history.slice(0, 100) });
+  const date = new Date().toISOString();
+  const record = { id: 'zir', gid: `zir-${Date.now()}-${Math.random().toString(36).slice(2,8)}`, date, scores: result.scores, winners: result.winners, advanced: state.advanced, turns: state.turn, log: state.history.slice(0, 100) };
+  saved.unshift(record);
   localStorage.setItem('zk-history', JSON.stringify(saved.slice(0, 20)));
+  const winnerSet = new Set(result.winners);
+  const report = {
+    id: 'zir', gameId: record.gid, online: params.get('online') === '1',
+    result: winnerSet.has(state.players[0].name) ? (winnerSet.size > 1 ? 'draw' : 'win') : 'loss',
+    playerName: state.players[0].name, playerScore: result.scores[0]?.score || 0,
+    duration: Math.max(0, Date.now() - state.startTime), turns: state.turn,
+    names: result.scores.map(row => row.name), winners: result.winners,
+    scores: result.scores, events: state.history.slice().reverse().map(event => ({ round: event.turn, player: event.player, text: event.text, time: event.time }))
+  };
+  if (window.parent !== window) window.parent.postMessage({ type: 'zir-khaki:report', report }, location.origin);
 }
 function finishGame() {
   state.ended = true; state.busy = false;
@@ -471,7 +496,12 @@ $('historyBtn').addEventListener('click', openHistory);
 $('scoresBtn').addEventListener('click', openScores);
 $('burnDeck').addEventListener('click', showBurnPile);
 $('backBtn').addEventListener('click', navigateBack);
-$('players').addEventListener('click', event => { const card = event.target.closest('[data-player-vault]'); if (card) openPlayerVault(Number(card.dataset.playerVault)); });
+$('players').addEventListener('click', event => {
+  const ring = event.target.closest('[data-player-ring]');
+  if (ring) { event.preventDefault(); event.stopPropagation(); openRingInfo(Number(ring.dataset.playerRing)); return; }
+  const card = event.target.closest('[data-player-vault]'); if (card) openPlayerVault(Number(card.dataset.playerVault));
+});
+$('players').addEventListener('keydown', event => { const ring = event.target.closest('[data-player-ring]'); if (ring && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.stopPropagation(); openRingInfo(Number(ring.dataset.playerRing)); } });
 $('closeModal').addEventListener('click', () => modalClose());
 $('modal').addEventListener('click', event => { if (event.target === $('modal') && !state.modalLocked) modalClose(); });
 $('modal').addEventListener('cancel', event => { if (state.modalLocked) event.preventDefault(); else modalClose(); });
