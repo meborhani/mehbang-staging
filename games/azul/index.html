@@ -381,6 +381,38 @@ body.tutorial-mode .foot-actions{min-height:34px!important}
 body.tutorial-mode .pattern-row.tutorial-target .slot{outline:2px solid #25a25b!important;outline-offset:1px!important;box-shadow:0 0 8px #38c875a6!important}
 body.tutorial-pick #factories .factory:first-child .tile[data-c="0"]{outline:2px solid #ffe07a!important;outline-offset:1px!important;filter:drop-shadow(0 0 5px #ffe07a)!important}
 </style>
+<style id="azul-board-themes">
+.azul-theme-options{display:grid;gap:6px;margin:8px 0 16px;padding:8px;border:1px solid #cda96a;border-radius:10px}
+.azul-theme-options label{display:flex;align-items:center;gap:8px;padding:6px;cursor:pointer}
+.azul-theme-options input{accent-color:#065957}
+body[data-azul-theme="petrol"]{--azul-surface:#073d40;--azul-ink:#fff1ce;--azul-accent:#cfa85c;--azul-panel:#fff3db;--azul-pool:#f5e7c4}
+body[data-azul-theme="workshop"]{--azul-surface:#f0dfc4;--azul-ink:#163356;--azul-accent:#bd9353;--azul-panel:#fff7e7;--azul-pool:#79ccca}
+body[data-azul-theme] #app{background:radial-gradient(ellipse at top,#ffffff1c,transparent 70%),var(--azul-surface)!important;box-shadow:inset 0 0 0 1px var(--azul-accent)!important;color:var(--azul-ink)}
+body[data-azul-theme] #app .table-layout{container-type:size;display:grid!important;grid-template-rows:minmax(0,1fr) minmax(38px,24%);gap:4px;inset:2px 4px 32px!important}
+body[data-azul-theme] #app #factories.factories{position:relative!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr);gap:4px}
+body[data-azul-theme="workshop"] #app #factories.factories{grid-template-columns:repeat(10,minmax(0,1fr))!important}
+body[data-azul-theme] #app #factories > :not(.factory){display:none}
+body[data-azul-theme] #app #factories.factories .factory:nth-child(n){
+  position:relative!important;inset:auto!important;grid-area:auto!important;transform:none!important;
+  width:min(88%,20cqh,92px)!important;height:auto!important;aspect-ratio:1;
+  padding:clamp(4px,3cqh,13px)!important;
+}
+body[data-azul-theme="workshop"] #app #factories.factories .factory:nth-child(n){grid-column:span 2!important;width:min(100%,26cqh,106px)!important}
+body[data-azul-theme="workshop"] #app #factories.count-9 .factory:nth-child(6),
+body[data-azul-theme="workshop"] #app #factories.count-7 .factory:nth-child(6){grid-column:2 / span 2!important}
+body[data-azul-theme] #app #factories .factory:nth-child(n) .tile{width:100%!important;height:100%!important}
+body[data-azul-theme] #app .center-row{position:relative!important;inset:auto!important;height:auto!important;min-height:0}
+body[data-azul-theme] #app #center{background:var(--azul-pool)!important;border:1px solid var(--azul-accent)!important;border-radius:14px!important;padding:3px 6px!important;overflow:auto!important;align-content:safe center}
+body[data-azul-theme] #app #center .tile{width:clamp(20px,5vw,30px)!important;height:clamp(20px,5vw,30px)!important}
+body[data-azul-theme] #app .reserve-row{display:none!important}
+body[data-azul-theme] #app .play-area #put-floor{inset:auto auto 0 50%!important;transform:translateX(-50%)!important;width:120px!important;height:30px!important}
+body[data-azul-theme] #app .player-area{background:var(--azul-panel)!important;border-color:var(--azul-accent)!important;box-shadow:0 2px 7px #09272c33!important}
+body[data-azul-theme] #app .player-area.azul-my-turn{outline:2px solid var(--azul-accent);outline-offset:-2px}
+body[data-azul-theme] #app .player-area.azul-my-turn:after{display:none!important}
+body[data-azul-theme] #app .wall-cell.empty:after{opacity:.22!important}
+body[data-azul-theme] #app .status,body[data-azul-theme] #app .status span{color:var(--azul-ink)!important;text-shadow:none!important}
+body[data-azul-theme="workshop"] #app .opponent{background:var(--azul-panel)!important}
+</style>
 </head><body>
 <main class="app" id="app"><header class="header"><div class="brand"><div class="brand-mark">❖</div><div><strong>آزول <span style="color:#a37b3e">| مهبانگ</span></strong><small>AZUL • MAHBANG</small></div></div><div class="actions"><button id="azul-back" class="icon-btn image-back" aria-label="بازگشت به هاب"></button><button class="icon-btn gear-btn" id="settings" aria-label="تنظیمات">⚙</button><button class="icon-btn image-help" id="help" aria-label="راهنمای بازی">؟</button><span id="round" class="pill">دور ۱</span><time id="timer" class="pill" aria-label="ثانیه‌های باقی‌مانده از نوبت">۰۰</time><button class="pill" id="mode" aria-label="تعداد بازیکنان">۴ نفر ▾</button><button class="icon-btn image-menu" id="restart" aria-label="شروع دوباره"></button></div></header>
 <section id="opponents" class="opponents" aria-label="صفحه حریفان"></section>
@@ -486,7 +518,24 @@ function restoreTutorial(){if(!tutorialMode||!tutorialSnapshot)return;clearTimeo
 function modal(html){$('modal-content').innerHTML=html;$('modal').classList.remove('hide')}function close(){$('modal').classList.add('hide')}$('modal').addEventListener('click',e=>{if(e.target===$('modal')&&s?.timeoutPending)return;if(e.target===$('modal'))close()});document.addEventListener('click',e=>{if(e.target.closest('[data-start-tutorial]')){close();startTutorial();return}if(e.target.closest('[data-tutorial-exit]')){restoreTutorial();return}if(e.target.closest('[data-azul-back]'))parent.postMessage({type:'azul:back'},location.origin);if(e.target.closest('[data-close]'))close();if(e.target.closest('[data-end-game]')){modal(`<h2>پایان بازی</h2><p>می‌خواهی بازی آزول را همین حالا تمام کنی؟${online?' پایان برای همهٔ بازیکنان ثبت می‌شود.':''}</p><button class="cta" data-end-confirm>بله، اتمام بازی</button><button class="cta secondary" data-close>ادامهٔ بازی</button>`);return}if(e.target.closest('[data-end-confirm]')){close();if(online&&onlineRole==='guest'){parent.postMessage({type:'azul:end-request'},location.origin);toast('درخواست پایان بازی برای میزبان فرستاده شد')}else if(s&&!s.over){clearTimeout(timer);s.over=true;s.ended=true;s.endReason='manual';s.turn=-1;s.last='بازی توسط بازیکن پایان یافت';render();result()}return}let b=e.target.closest('[data-new]');if(b){if(online){toast('بازی آنلاین را فقط میزبان می‌تواند دوباره آغاز کند');return}close();setup(Number(b.dataset.new)||((s&&s.n)||4))}let r=e.target.closest('[data-resume]');if(r){if(online)return;close();s=savedCandidate;savedCandidate=null;chosen=s.pending||null;timeoutHandled=false;render();if(s.over)setTimeout(result,200);else if((online?onlineRole==='host'&&onlineAi[s.turn]:s.turn!==0))timer=setTimeout(botMove,azulAiThinkDelay())}});
 $('azul-back').onclick=()=>parent.postMessage({type:'azul:back'},'*');clockInterval=setInterval(()=>{updateClock();if(!tutorialMode&&s&&!s.over&&!s.timeoutPending&&!timeoutHandled&&(!online||onlineRole==='host')&&Date.now()>=(s.turnDeadline||0))timerExpired()},500);
 document.addEventListener('click',e=>{const d=e.target.closest('[data-difficulty]');if(!d)return;aiDifficulty=Number(d.dataset.difficulty)||0;try{localStorage.setItem('mahbang-azul-difficulty',String(aiDifficulty))}catch(_){}close();toast('سختی رایانه ذخیره شد')});
-$('settings').onclick=()=>modal(`<h2>تنظیمات بازی</h2>${online?'':'<p>درجهٔ سختی رایانه</p><button class="cta" data-difficulty="0">آسان</button><button class="cta" data-difficulty="1">متوسط</button><button class="cta" data-difficulty="2">سخت</button>'}<button class="cta secondary" data-end-game>اتمام بازی</button><button class="cta secondary" data-close>بستن</button>`);
+const boardThemes=[['classic','طرح فعلی'],['petrol','طرح ۱ · سبز نفتی'],['workshop','طرح ۲ · کارگاه روشن']];
+const boardThemeKey='mehbang.azul.boardTheme';
+function applyBoardTheme(theme){
+  if(theme==='petrol'||theme==='workshop')document.body.dataset.azulTheme=theme;
+  else delete document.body.dataset.azulTheme;
+}
+try{applyBoardTheme(localStorage.getItem(boardThemeKey))}catch{}
+function boardThemeSettings(){
+  const current=document.body.dataset.azulTheme||'classic';
+  return `<fieldset class="azul-theme-options"><legend>ظاهر صفحهٔ بازی</legend>${boardThemes.map(([value,label])=>`<label><input type="radio" name="azul-board-theme" value="${value}" ${value===current?'checked':''}> ${label}</label>`).join('')}</fieldset>`;
+}
+$('modal-content').addEventListener('change',event=>{
+  const input=event.target;
+  if(!input.matches('input[name="azul-board-theme"]:checked'))return;
+  applyBoardTheme(input.value);
+  try{localStorage.setItem(boardThemeKey,input.value)}catch{}
+});
+$('settings').onclick=()=>modal(`<h2>تنظیمات بازی</h2>${boardThemeSettings()}${online?'':'<p>درجهٔ سختی رایانه</p><button class="cta" data-difficulty="0">آسان</button><button class="cta" data-difficulty="1">متوسط</button><button class="cta" data-difficulty="2">سخت</button>'}<button class="cta secondary" data-end-game>اتمام بازی</button><button class="cta secondary" data-close>بستن</button>`);
 $('mode').onclick=()=>modal(online?`<h2>بازی آنلاین</h2><p>تعداد بازیکنان این اتاق ${fa(s.n)} نفر است و در این بازی تغییر نمی‌کند.</p><button class="cta secondary" data-close>بستن</button>`:`<h2>تعداد بازیکنان</h2><p>بازی در این نسخه با رایانه اجرا می‌شود. برای دیدن چیدمان چهار نفره، ۴ نفر را انتخاب کن.</p><button class="cta" data-new="2">۲ نفر</button><button class="cta" data-new="3">۳ نفر</button><button class="cta" data-new="4">۴ نفر</button><button class="cta secondary" data-close>بستن</button>`);
 $('restart').onclick=()=>modal(online?`<h2>بازی آنلاین</h2><p>برای آغاز دوباره، میزبان باید بازی تازه‌ای ایجاد کند.</p><button class="cta secondary" data-close>بستن</button>`:`<h2>بازی تازه؟</h2><p>وضعیت فعلی ذخیره شده است؛ با شروع مجدد جایگزین می‌شود.</p><button class="cta" data-new="${s.n}">شروع مجدد</button><button class="cta secondary" data-close>بازگشت</button>`);
 $('help').onclick=()=>modal(`<h2>راهنمای آزول مهبانگ</h2><p><strong>برداشت کاشی:</strong> از یک کارگاه یا مرکز میز یک رنگ را انتخاب کن. اگر از کارگاه برداری، کاشی‌های رنگ‌های دیگر به مرکز می‌روند؛ از مرکز که برداری، نشان آغازگر هم به کف جریمه می‌آید.</p><p><strong>چیدمان:</strong> کاشی‌ها را در ردیف‌های پلکانی سمت چپ بگذار. قانون مهبانگ اجازه می‌دهد کاشی‌های هم‌رنگ یک برداشت را بین چند ردیف مجاز تقسیم کنی. کاشی‌های واقعاً اضافه به کف جریمه می‌روند.</p><p><strong>دیوار و امتیاز:</strong> در پایان دور، ردیف‌های کامل به دیوار ۵×۵ منتقل می‌شوند و امتیاز کاشی‌های مجاور حساب می‌شود. تکمیل ردیف، ستون یا یک رنگ هم امتیاز پایانی دارد.</p><p><strong>نوبت و زمان:</strong> هر نوبت ۶۰ ثانیه است. اگر بازیکن کاری نکند، رایانه به‌جایش کاشی برمی‌دارد و می‌چیند.</p><p>در بازی آموزشی، یک دور تمرینی را انجام می‌دهی: اول برداشت دو کاشی را بین دو ردیف تقسیم می‌کنی، بعد حرکت هر حریف و نتیجهٔ امتیازدهی را جداگانه می‌بینی. بازی ذخیره‌شده‌ات دست‌نخورده می‌ماند.</p>${online?'<p><strong>قطع اتصال:</strong> در بازی آنلاین، اگر مهمان در بازی دونفره قطع شود، میزبان ۷۵ ثانیه برای بازگشتش صبر می‌کند؛ در بازی ۳ یا ۴ نفره رایانه جایش را می‌گیرد. اتصال قطع‌شده تا ۳ دقیقه برای وصل مجدد تلاش می‌کند.</p>':'<button class="cta" data-start-tutorial>بازی آموزشی</button>'}<button class="cta secondary" data-close>بستن راهنما</button>`);
