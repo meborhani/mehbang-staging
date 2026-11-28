@@ -59,7 +59,8 @@ begin
   if ex is not null then return jsonb_build_object('ok',true,'code',ex,'rejoin',true); end if;
   loop
     c:=lpad((floor(random()*100000))::int::text,5,'0'); i:=i+1;
-    exit when not exists(select 1 from mb_zir where code=c and status in ('wait','play')) or i>50;
+    exit when not exists(select 1 from mb_zir where code=c);
+    if i>100 then return jsonb_build_object('ok',false,'why','ساخت کد اتاق ممکن نشد؛ دوباره تلاش کن'); end if;
   end loop;
   insert into mb_zir(code,n,host,rules) values(c,greatest(2,least(coalesce(p_n,4),4)),a,case when p_rules='advanced' then 'advanced' else 'base' end)
     on conflict (code) do update set status='wait',ver=0,n=excluded.n,host=excluded.host,rules=excluded.rules,st=null,views=null,created=now(),upd=now(),closed=null,why=null;
