@@ -374,3 +374,11 @@ body:after{background:linear-gradient(180deg,#07122520,#0712253f 55%,#07122568)}
 .modal{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
 .modal-body{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-gutter:stable}
 .target-player-group,.target-player-cards,.target-card-choice{touch-action:pan-y pinch-zoom}
+
+/* Modal card artwork: size the card wrapper, never its inner artwork as an icon. */
+.choice-btn>img{width:43px;height:auto;flex:0 0 43px;aspect-ratio:.61;object-fit:cover;border:1px solid #8a632e;border-radius:4px}
+.choice-btn>.mini-card{flex:0 0 68px;width:68px;aspect-ratio:.61;overflow:hidden;border:1px solid #8a632e;border-radius:5px}
+.choice-btn>.mini-card img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+.choice-btn>.choice-copy{flex:1 1 auto;min-width:0}
+.decision-revealed .decision-vault-row{justify-content:center;gap:9px}
+@media(max-width:650px){.choice-btn>.mini-card{flex-basis:48px;width:48px}.decision-revealed .decision-vault-row{justify-content:flex-start;gap:5px}}
