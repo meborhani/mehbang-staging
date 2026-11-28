@@ -22,7 +22,7 @@ jobs:
           set -euo pipefail
           test -n "$SUPABASE_ACCESS_TOKEN"
           test "$PROJECT_REF" = 'wcpznmhbmrudmzgdeblq'
-          supabase db query --remote="$PROJECT_REF" --read-only --output-format table \
+          supabase db query --remote="$PROJECT_REF" --read-only --output-format text \
             "select to_regprocedure('public.mb__session(text)') is not null as session_rpc, to_regprocedure('public.jz__hist(bigint,jsonb)') is not null as history_rpc, to_regclass('public.mb_games') is not null as game_history;"
       - name: Apply Zir Khaki room schema
         run: supabase db query --remote="$PROJECT_REF" --yes --file supabase/migrations/20261128_mb_zir_server.sql
