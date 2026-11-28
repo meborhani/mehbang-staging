@@ -369,3 +369,8 @@ body:after{background:linear-gradient(180deg,#07122520,#0712253f 55%,#07122568)}
 }
 .target-player-empty{grid-column:1/-1;padding:9px;color:#d4c095;text-align:center;font-size:11px}
 .target-card-disabled{opacity:.58;cursor:default}
+
+/* Keep swipe gestures inside locked choice modals; a drag must never select a card. */
+.modal{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+.modal-body{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-gutter:stable}
+.target-player-group,.target-player-cards,.target-card-choice{touch-action:pan-y pinch-zoom}

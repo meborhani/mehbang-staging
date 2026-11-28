@@ -31,6 +31,8 @@ const advanced = params.get('rules') === 'advanced';
 const human = { name: playerName, human: true, avatar: appProfile?.avatar ?? -1, vault: [], ring: null };
 const defaultBotNames = ['سحر', 'بهرام', 'مهسا'];
 let idCounter = 0;
+let modalGesture = null;
+let swallowModalClickUntil = 0;
 const state = {
   players: [human, ...defaultBotNames.slice(0, playerCount - 1).map((name, index) => ({ name, human: false, avatar: (index + 3) % 10, vault: [], ring: null }))],
   deck: [], burn: [], treasure: [], history: [], turn: 1, active: 0,
@@ -607,7 +609,25 @@ $('players').addEventListener('keydown', event => { const ring = event.target.cl
 $('closeModal').addEventListener('click', () => modalClose());
 $('modal').addEventListener('click', event => { if (event.target === $('modal') && !state.modalLocked) modalClose(); });
 $('modal').addEventListener('cancel', event => { if (state.modalLocked) event.preventDefault(); else modalClose(); });
+$('modalBody').addEventListener('pointerdown', event => {
+  if (event.isPrimary === false) return;
+  swallowModalClickUntil = 0;
+  modalGesture = { x: event.clientX, y: event.clientY, moved: false };
+});
+$('modalBody').addEventListener('pointermove', event => {
+  if (!modalGesture) return;
+  if (Math.hypot(event.clientX - modalGesture.x, event.clientY - modalGesture.y) > 9) modalGesture.moved = true;
+});
+$('modalBody').addEventListener('pointerup', () => {
+  if (modalGesture?.moved) swallowModalClickUntil = Date.now() + 500;
+  modalGesture = null;
+});
+$('modalBody').addEventListener('pointercancel', () => {
+  if (modalGesture?.moved) swallowModalClickUntil = Date.now() + 500;
+  modalGesture = null;
+});
 $('modalBody').addEventListener('click', event => {
+  if (Date.now() < swallowModalClickUntil) { event.preventDefault(); event.stopImmediatePropagation(); swallowModalClickUntil = 0; return; }
   const journalTab = event.target.closest('[data-journal-tab]');
   if (journalTab) { openJournal(journalTab.dataset.journalTab); return; }
   const choice = event.target.closest('[data-modal-choice]');
