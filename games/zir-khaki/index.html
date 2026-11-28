@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#121525">
   <title>زیرخاکی | مهبانگ گیم</title>
-  <link rel="stylesheet" href="styles.css?v=ui-round2-5">
+  <link rel="stylesheet" href="styles.css?v=ui-round2-6">
 </head>
 <body>
   <main class="app">
@@ -51,9 +51,8 @@
       <section class="vault-area" aria-label="مخزن گنج بازیکن فعال">
         <div class="section-title"><span id="vaultTitle">مخزن گنج شما</span><small>بالاترین ارزش هر نماد در امتیاز حساب می‌شود</small></div>
         <div id="vaultCards" class="card-row vault-row"></div>
-        <div class="vault-total"><span>امتیاز فعلی مخزن</span><b id="score">۰</b></div>
       </section>
-      <div class="table-footer"><span id="hint">ریسک با توست؛ کارت بعدی می‌تواند گنج یا خطر باشد.</span><span>سوخته‌ها: <b id="burnCountFooter">۱۰</b></span></div>
+      <div class="table-footer"><span id="hint" aria-live="polite">ریسک با توست؛ کارت بعدی می‌تواند گنج یا خطر باشد.</span></div>
     </section>
 
     <nav class="controls" aria-label="اقدام‌های بازی">
@@ -64,6 +63,6 @@
   </main>
 
   <dialog id="modal" class="modal"><div class="modal-frame"><button class="close-btn" id="closeModal" aria-label="بستن">×</button><h2 id="modalTitle">آموزش</h2><div id="modalBody" class="modal-body"></div></div></dialog>
-  <script src="app.js?v=ui-round2-5"></script>
+  <script src="app.js?v=ui-round2-6"></script>
 </body>
 </html>

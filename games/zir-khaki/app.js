@@ -94,7 +94,6 @@ function renderVault() {
   const player = state.players[0];
   const groups = CARD_TYPES.map(type => ({ type, top: topCard(player.vault, type.id), count: player.vault.filter(card => card.type === type.id).length })).filter(group => group.top);
   $('vaultCards').innerHTML = groups.length ? groups.map(({type, top, count}) => `<div class="vault-entry">${cardMarkup(top, 'vault-card')}<span class="vault-count">×${fa(count)}</span></div>`).join('') : '<div class="empty-note">کارت‌های جمع‌شدهٔ تو با همین طرح کارت‌ها اینجا می‌مانند.</div>';
-  $('score').textContent = fa(score(player, state.ended));
 }
 function renderTreasure() {
   $('revealedCards').innerHTML = state.treasure.length ? state.treasure.map((card, index) => cardMarkup(card, index === state.treasure.length - 1 ? 'newest last-card-shift' : '')).join('') : '<div class="empty-note">کارت‌های رو شدهٔ این نوبت اینجا دیده می‌شوند.</div>';
@@ -107,7 +106,7 @@ function renderTreasure() {
 function render() {
   renderPlayers(); renderVault(); renderTreasure();
   $('deckCount').textContent = $('drawDeckCount').textContent = fa(state.deck.length);
-  $('burnCount').textContent = $('burnCountFooter').textContent = fa(state.burn.length);
+  $('burnCount').textContent = fa(state.burn.length);
   $('turnNo').textContent = fa(state.turn);
   $('vaultTitle').textContent = state.active === 0 ? 'مخزن گنج شما' : `زمین ${state.players[0].name}`;
   const canAct = !state.ended && !state.busy && activeIsHuman();
