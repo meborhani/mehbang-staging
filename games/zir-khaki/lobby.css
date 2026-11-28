@@ -9,3 +9,54 @@
 @media(max-width:540px){.lobby{gap:9px;padding-inline:10px}.lobby-header{grid-template-columns:37px 1fr 37px;gap:6px;min-height:42px}.round-button{width:35px;height:35px;font-size:22px}.brand{min-width:140px;padding:4px 12px;gap:8px}.brand h1{font-size:20px}.brand small{font-size:8px}.hero{min-height:188px;padding:15px 14px;grid-template-columns:1fr .76fr;border-radius:16px}.hero h2{font-size:22px;margin:7px 0 4px}.hero p{font-size:10px;line-height:1.7}.eyebrow{font-size:8px;padding:3px 7px}.quick-facts{gap:5px;font-size:8px;margin-top:9px}.hero-cards{height:145px}.hero-card{width:clamp(67px,19vw,92px)}.card-back{transform:translate(-27px,2px) rotate(-14deg)}.card-front{transform:translate(30px,4px) rotate(15deg)}.hero-stamp{width:34px;height:34px;font-size:6px;left:8px;top:8px}.spark-a{right:8px;top:5px}.mode-section,.setup-panel{padding:9px;border-radius:13px}.section-heading{margin-bottom:6px}.section-heading span{font-size:11px}.section-heading small{font-size:8px}.mode-grid{gap:6px}.mode-card{grid-template-columns:30px 1fr 13px;gap:5px;min-height:59px;padding:6px}.mode-icon{width:29px;height:29px;font-size:17px;border-radius:9px}.mode-info b{font-size:10px}.mode-info small{font-size:8px;line-height:1.35}.radio{width:12px;height:12px}.radio:after{inset:2px}.setup-grid{grid-template-columns:1fr 1.12fr;gap:6px}.stepper{gap:7px;padding:2px 0 5px}.stepper button{width:27px;height:27px;font-size:19px}.stepper strong{font-size:18px}.stepper span{font-size:8px}.seat-preview{gap:3px}.seat{padding:3px 5px;font-size:7px}.rules-options{grid-template-columns:.8fr 1.25fr;gap:5px}.rule-option{min-height:67px;padding:6px}.rule-option b{font-size:9px}.rule-option small{font-size:7px}.ring-preview{width:31px;height:49px}.footer-panel{grid-template-columns:1fr;gap:8px;padding:9px}.selected-summary{display:none}.start-button{min-height:46px;width:100%;font-size:14px;padding:7px}.secondary-actions{gap:6px}.secondary-actions button{font-size:9px;padding:6px}.legal-note{font-size:7px}}
 @media(max-width:360px){.hero{grid-template-columns:1.1fr .7fr}.hero h2{font-size:20px}.quick-facts{font-size:7px;gap:4px}.mode-info small{font-size:7px}.setup-grid{grid-template-columns:1fr}.players-panel{order:1}.rules-panel{order:2}.rules-options{grid-template-columns:1fr 1.2fr}}
 .lobby-modal{position:fixed;width:min(520px,calc(100vw - 26px));max-height:82dvh;overflow:auto;padding:22px 18px 16px;border:2px solid #d5ae66;border-radius:18px;background:radial-gradient(ellipse at top,#34435a,#121a28 72%);color:#f6e7c5;box-shadow:0 16px 50px #000c}.lobby-modal::backdrop{background:#050914c9;backdrop-filter:blur(5px)}.lobby-modal h2{margin:0 35px 12px 0;color:#f4cf83;font-size:19px}.lobby-modal>button{position:absolute;top:10px;left:11px;width:32px;height:32px;border:1px solid #e5bd70;border-radius:50%;background:#512c28;color:#ffe9b4;font-size:22px}.lobby-modal p,.lobby-modal li{font-size:13px;line-height:1.9;color:#eadbb8}.lobby-modal ul{padding-right:22px}.player-card{text-align:right;font-family:inherit}
+
+/* Compact, readable lobby controls on phones. */
+.hero-stamp{display:none}
+.hero p{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e4d5b5}
+.eyebrow,.quick-facts,.section-heading small,.mode-info small,.seat,.rule-option small,.online-options button,.secondary-actions button{font-weight:700}
+.quick-facts{white-space:nowrap}
+.mode-info b,.rule-option b,.section-heading span{white-space:nowrap}
+.mode-info small,.rule-option small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.online-options button{min-height:44px;padding:8px 4px;font-size:11px;white-space:nowrap;border-radius:11px}
+.rules-options{grid-template-columns:1fr 1fr}
+.rule-option{display:flex;align-items:center;justify-content:center;gap:8px;text-align:right}
+.rule-preview{width:34px;height:52px;flex:none;overflow:hidden;border:1px solid #d4ad67;border-radius:6px;box-shadow:0 2px 5px #0006}
+.rule-preview img{display:block;width:100%;height:100%;object-fit:cover}
+.ring-preview{display:none}
+.footer-panel{grid-template-columns:1fr;gap:9px}
+.selected-summary{display:none}
+.start-button{grid-column:1/-1;grid-row:1;min-width:0;width:100%;min-height:52px;justify-content:center;gap:0}
+.start-button b{display:none}
+.secondary-actions{grid-column:1/-1;grid-row:2;gap:8px;padding-top:9px}
+.secondary-actions button{min-height:44px;max-width:none;padding:8px 10px;border:1px solid #a27c55;border-radius:12px;background:linear-gradient(135deg,#1a2a40,#111b2d);font-size:11px;white-space:nowrap}
+@media(max-width:540px){
+ .lobby{gap:10px}
+ .hero{min-height:180px}
+ .hero h2{line-height:1.25}
+ .hero p{font-size:11px;line-height:1.4}
+ .eyebrow{font-size:9px}
+ .quick-facts{font-size:9px;gap:6px}
+ .section-heading span{font-size:12px}
+ .section-heading small{font-size:9px;white-space:nowrap}
+ .mode-card{min-height:64px;grid-template-columns:30px minmax(0,1fr) 13px}
+ .mode-info b{font-size:11px}
+ .mode-info small{font-size:9px}
+ .online-options{gap:7px}
+ .online-options button{min-height:46px;font-size:11px}
+ .stepper span{font-size:9px}
+ .seat{font-size:8px;padding:4px 6px}
+ .rule-option{min-height:68px;gap:6px;padding:6px 4px}
+ .rule-option b{font-size:10px}
+ .rule-option small{font-size:8px}
+ .rule-preview{width:31px;height:47px}
+ .start-button{min-height:50px;font-size:15px}
+ .secondary-actions button{min-height:44px;font-size:11px}
+ .legal-note{font-size:8px}
+}
+@media(max-width:360px){
+ .setup-grid{grid-template-columns:1fr 1.08fr}
+ .section-heading small{font-size:8px}
+ .mode-info small{font-size:8px}
+ .online-options button{font-size:10px}
+ .rule-preview{width:27px;height:42px}
+}
