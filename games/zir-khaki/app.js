@@ -79,7 +79,7 @@ function avatarSource(player, index) {
 }
 function cardMarkup(card, extra = '') {
   const type = typeInfo(card.type);
-  return `<div class="mini-card ${extra}" title="${type.name}، ${fa(card.value)}"><img src="assets/cards/${card.type}.webp" alt="${type.name}"><span class="value">${fa(card.value)}</span></div>`;
+  return `<div class="mini-card ${extra}" title="${type.name}، ${fa(card.value)}"><img src="assets/cards/${card.type}.webp" alt="${type.name}" decoding="async"><span class="value">${fa(card.value)}</span></div>`;
 }
 function log(text, playerIndex = state.active) {
   state.history.unshift({ turn: state.turn, player: state.players[playerIndex]?.name || 'بازی', text, time: Date.now() });
@@ -640,6 +640,6 @@ $('modal').addEventListener('close', () => { state.modalLocked = false; $('close
 
 newDeck();
 state.active = Math.floor(Math.random() * state.players.length);
-$('titlePlaque').src = state.advanced ? 'assets/title-advanced.png' : 'assets/title-simple.png';
+$('titlePlaque').src = state.advanced ? 'assets/title-advanced.webp' : 'assets/title-simple.webp';
 $('titlePlaque').alt = state.advanced ? 'زیرخاکی، حالت پیشرفته' : 'زیرخاکی، حالت ساده';
 if (state.advanced) chooseRings(); else beginGame();
