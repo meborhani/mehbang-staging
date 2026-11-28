@@ -60,3 +60,5 @@
  .online-options button{font-size:10px}
  .rule-preview{width:27px;height:42px}
 }
+
+.online-room-panel{padding:14px;border:1px solid #bc914d;border-radius:14px;background:#101827;color:#f2d391;text-align:center}.online-room-panel[hidden]{display:none}.online-room-panel .seat-preview{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0}.online-room-panel button{margin:4px;padding:10px 14px;border:1px solid #d2ac65;border-radius:9px;background:#233552;color:#ffebbd;font:inherit;font-weight:800}.online-room-panel #startOnlineRoom{background:linear-gradient(130deg,#bd8432,#78431e)}#joinRoomCode{width:100%;margin:8px 0;padding:12px;border:1px solid #b58a45;border-radius:8px;background:#111827;color:#fff;text-align:center;font-size:20px}

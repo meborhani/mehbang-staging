@@ -27,6 +27,9 @@ const params = new URLSearchParams(location.search);
 const appProfile = (() => { try { return window.parent !== window && window.parent.__mbProfile ? window.parent.__mbProfile() : null; } catch { return null; } })();
 const playerName = (appProfile?.name && appProfile.name !== 'بازیکن' ? appProfile.name : params.get('player') || 'شما').slice(0, 24);
 const playerCount = Math.max(2, Math.min(4, Number(params.get('players')) || 4));
+const onlineMode = params.get('online') === '1';
+const onlineSeat = Math.max(0, Number(params.get('seat')) || 0);
+let onlineView = null, onlinePromptKey = '', onlineEndShown = false;
 const advanced = params.get('rules') === 'advanced';
 const human = { name: playerName, human: true, avatar: appProfile?.avatar ?? -1, vault: [], ring: null };
 const defaultBotNames = ['سحر', 'بهرام', 'مهسا'];
@@ -68,7 +71,7 @@ function score(player, final = false) {
   if (final && player.ring === 'map-reader' && player.vault.some(card => card.type === 'map')) total += 5;
   return total;
 }
-function faName(player) { return player.human ? `${escapeHtml(player.name)} · شما` : `${escapeHtml(player.name)} · رایانه`; }
+function faName(player) { if(state.online)return `${escapeHtml(player.name)}${player.ai?' · رایانه':player.seat===state.onlineSeat?' · شما':''}`;return player.human ? `${escapeHtml(player.name)} · شما` : `${escapeHtml(player.name)} · رایانه`; }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
 function avatarSource(player, index) {
   const avatar = player?.avatar;
@@ -79,12 +82,12 @@ function avatarSource(player, index) {
 }
 function cardMarkup(card, extra = '') {
   const type = typeInfo(card.type);
-  return `<div class="mini-card ${extra}" title="${type.name}، ${fa(card.value)}"><img src="assets/cards/${card.type}.webp" alt="${type.name}" decoding="async"><span class="value">${fa(card.value)}</span></div>`;
+  return `<div class="mini-card ${extra}" title="${type.name}، ${fa(card.value)}"><img src="assets/cards/${card.type}.webp" alt="${type.name}" decoding="async" loading="eager"><span class="mini-name">${escapeHtml(type.name)}</span><span class="value">${fa(card.value)}</span></div>`;
 }
 function log(text, playerIndex = state.active) {
   state.history.unshift({ turn: state.turn, player: state.players[playerIndex]?.name || 'بازی', text, time: Date.now() });
 }
-function activeIsHuman() { return !!state.players[state.active]?.human; }
+function activeIsHuman() { return state.online ? state.active===state.onlineSeat&&!state.players[state.active]?.ai : !!state.players[state.active]?.human; }
 function renderPlayers() {
   $('players').innerHTML = state.players.map((player, index) => {
     const ring = player.ring ? ringInfo(player.ring) : null;
@@ -487,19 +490,20 @@ function openRingInfo(index) {
 }
 function showBurnPile() {
   const sorted = [...state.burn].sort((a,b) => CARD_TYPES.findIndex(t=>t.id===a.type)-CARD_TYPES.findIndex(t=>t.id===b.type) || a.value-b.value);
-  modalOpen('دستهٔ سوخته‌ها', sorted.length ? `<p>${fa(sorted.length)} کارت در این دسته است.</p><div class="choice-grid">${sorted.map(card=>cardMarkup(card)).join('')}</div>` : '<p>دستهٔ سوخته‌ها خالی است.</p>');
+  modalOpen('دستهٔ سوخته‌ها', state.online ? `<p>${fa(state.burn.length)} کارت در دستهٔ سوخته‌ها است.</p><p>کارت‌ها از سمت سرور نگهداری می‌شوند؛ با رو شدن نقشه، گزینه‌های مجاز در مدال نمایش داده می‌شوند.</p>` : sorted.length ? `<p>${fa(sorted.length)} کارت در این دسته است.</p><div class="choice-grid">${sorted.map(card=>cardMarkup(card)).join('')}</div>` : '<p>دستهٔ سوخته‌ها خالی است.</p>');
 }
 function persistGame(result) {
   const saved = JSON.parse(localStorage.getItem('zk-history') || '[]');
   const date = new Date().toISOString();
-  const record = { id: 'zir', gid: `zir-${Date.now()}-${Math.random().toString(36).slice(2,8)}`, date, scores: result.scores, winners: result.winners, advanced: state.advanced, turns: state.turn, log: state.history.slice(0, 100) };
+  const record = { id: 'zir', gid: state.online ? (state.gameId || `zir-${Date.now()}`) : `zir-${Date.now()}-${Math.random().toString(36).slice(2,8)}`, date, scores: result.scores, winners: result.winners, advanced: state.advanced, turns: state.turn, log: state.history.slice(0, 100) };
   saved.unshift(record);
   localStorage.setItem('zk-history', JSON.stringify(saved.slice(0, 20)));
   const winnerSet = new Set(result.winners);
+  const myIndex = state.online ? state.onlineSeat : 0;
   const report = {
-    id: 'zir', gameId: record.gid, online: params.get('online') === '1',
-    result: winnerSet.has(state.players[0].name) ? (winnerSet.size > 1 ? 'draw' : 'win') : 'loss',
-    playerName: state.players[0].name, playerScore: result.scores[0]?.score || 0,
+    id: 'zir', gameId: record.gid, online: state.online,
+    result: winnerSet.has(state.players[myIndex]?.name) ? (winnerSet.size > 1 ? 'draw' : 'win') : 'loss',
+    playerName: state.players[myIndex]?.name || state.players[0].name, playerScore: result.scores[myIndex]?.score || 0,
     duration: Math.max(0, Date.now() - state.startTime), turns: state.turn,
     names: result.scores.map(row => row.name), winners: result.winners,
     scores: result.scores, events: state.history.slice().reverse().map(event => ({ round: event.turn, player: event.player, text: event.text, time: event.time }))
@@ -528,6 +532,7 @@ function updateTurnTimer() {
   if (remaining === 0) expireTurn();
 }
 function expireTurn() {
+  if (state.online) return; // The server owns online deadlines and advances timed-out turns.
   if (state.ended || state.turnExpiring) return;
   const actor = state.active;
   state.turnExpiring = true;
@@ -585,7 +590,7 @@ function startNewGame() {
   state.history = []; state.treasure = []; state.lastDrawCard = null; state.ended = false; state.busy = false; state.turn = 1;
   state.turnHadReveal = false;
   newDeck(); state.active = Math.floor(Math.random() * state.players.length);
-  if (state.advanced) chooseRings(); else beginGame();
+  if(!onlineMode){if (state.advanced) chooseRings(); else beginGame();}
 }
 function navigateBack() {
   clearInterval(state.timer);
@@ -593,9 +598,28 @@ function navigateBack() {
   else location.href = '../../index.html';
 }
 
-$('drawBtn').addEventListener('click', async () => { if (!activeIsHuman() || state.busy || state.ended) return; state.busy = true; render(); await drawOne(state.active); if (!state.ended && activeIsHuman()) { state.busy = false; render(); } });
+function onlineSend(action){if(window.parent!==window)window.parent.postMessage({type:'zir:action',action},location.origin)}
+function renderOnlinePrompt(){
+  const p=onlineView?.x?.pending;if(!p||p.seat!==onlineSeat)return;
+  const key=JSON.stringify([p.kind,p.title,p.choices?.map(c=>c.uid||c.id||c.value),p.resolveAt]);if(key===onlinePromptKey)return;onlinePromptKey=key;
+  if(p.kind==='bust'){
+    modalOpen(p.title||'نوبت سوخت',`<p>این کارت نماد تکراری بود. ${p.saved?`فرش ${fa(p.saved)} کارت را نجات داد.`:'گنج این نوبت سوخت.'}</p><div class="choice-grid">${(p.cards||[]).map(c=>cardMarkup(c)).join('')}</div>`,true);return;
+  }
+  const html=(p.choices||[]).map((c,i)=>`<button class="choice-btn" data-modal-choice="${i}">${c.card?cardChoiceMarkup({card:c.card,label:c.label||typeInfo(c.card.type).name,sub:c.sub||`ارزش ${fa(c.card.value)}`},p.kind==='map'):`<span><b>${escapeHtml(c.label||(c.id?ringInfo(c.id)?.name:c.id)||'انتخاب')}</b>${c.id?`<small>${escapeHtml(ringInfo(c.id)?.text||'')}</small>`:''}</span>`}</button>`).join('');
+  const fortunePeek=p.kind==='fortune'?`<section class="fortune-peek"><b>سه کارت بالای دسته · از بالا به پایین</b><div class="fortune-peek-row">${(p.cards||[]).map(c=>cardMarkup(c)).join('')||'<small>دسته رو به پایان است</small>'}</div><p>کارت‌ها به همان ترتیب سر جای خود می‌مانند.</p></section>`:'';
+  modalOpen(p.title||'انتخاب',`${fortunePeek}<p>${p.kind==='ring'?'یکی از دو انگشتر را انتخاب کن.':p.kind==='fortune'?'کارت‌ها را دیدی؛ ادامه بده.':'انتخابت را انجام بده.'}</p><div class="choice-grid">${html}</div>`,true);
+}
+function acceptOnlineView(view){
+  if(!view||!view.x)return;onlineView=view;state.online=true;state.onlineSeat=Number(view.you)||0;const x=view.x;const nextPrompt=x.pending&&x.pending.seat===state.onlineSeat?JSON.stringify([x.pending.kind,x.pending.title,x.pending.choices?.map(c=>c.uid||c.id||c.value),x.pending.resolveAt]):'';if(state.modalLocked&&$('modal').open&&nextPrompt!==onlinePromptKey)modalClose();if(nextPrompt!==onlinePromptKey)onlinePromptKey='';
+  state.gameId=x.id||`zir-room-${view.code||''}`;state.players=(x.players||[]).map((p,i)=>({...p,seat:i,human:!p.ai,ai:!!p.ai,vault:p.vault||[],ring:p.ring||null}));state.active=Number(x.active)||0;state.turn=Number(x.turn)||1;state.advanced=x.rules==='advanced';state.ended=!!x.ended;state.busy=!!x.pending;state.pendingBusted=x.pending?.kind==='bust';state.treasure=x.treasure||[];state.lastDrawCard=x.lastDraw||null;state.deck=Array.from({length:Number(x.deckCount)||Number(view.deckCount)||0},(_,i)=>({uid:'hidden-'+i}));state.burn=Array.from({length:Number(x.burnCount)||Number(view.burnCount)||0},(_,i)=>({uid:'burn-'+i}));state.history=x.history||[];state.turnDeadline=Number(x.turnDeadlineAt||view.sv?.dl)||0;state.startTime=state.startTime||Date.now();state.gameId=x.id||state.gameId;
+  render();updateTurnTimer();if(!state.timer)state.timer=setInterval(updateTurnTimer,250);renderOnlinePrompt();
+  if(state.ended&&!onlineEndShown){onlineEndShown=true;const rows=state.players.map(p=>({name:p.name,score:score(p,true),cards:p.vault.length,ring:p.ring}));const best=Math.max(...rows.map(r=>r.score)),winners=rows.filter(r=>r.score===best).map(r=>r.name);finishGame();}
+}
+window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==window.parent)return;const msg=event.data||{};if(msg.type==='zir:state')acceptOnlineView(msg.view);});
+if(onlineMode){state.online=true;state.onlineSeat=onlineSeat;state.busy=true;$('turnLabel').textContent='در حال اتصال به بازی آنلاین…';window.parent!==window&&window.parent.postMessage({type:'zir:ready'},location.origin);}
+$('drawBtn').addEventListener('click', async () => { if (state.online) { if(activeIsHuman()&&!state.busy&&!state.ended)onlineSend({a:'draw'}); return; } if (!activeIsHuman() || state.busy || state.ended) return; state.busy = true; render(); await drawOne(state.active); if (!state.ended && activeIsHuman()) { state.busy = false; render(); } });
 $('deckCard').addEventListener('click', () => $('drawBtn').click());
-$('collectBtn').addEventListener('click', async () => { if (!activeIsHuman() || state.busy || state.ended) return; state.busy = true; render(); await collectTurn(state.active); });
+$('collectBtn').addEventListener('click', async () => { if (state.online) { if(activeIsHuman()&&!state.busy&&!state.ended)onlineSend({a:'collect'}); return; } if (!activeIsHuman() || state.busy || state.ended) return; state.busy = true; render(); await collectTurn(state.active); });
 $('helpBtn').addEventListener('click', openHelp);
 $('journalBtn').addEventListener('click', () => openJournal());
 $('burnDeck').addEventListener('click', showBurnPile);
@@ -632,6 +656,7 @@ $('modalBody').addEventListener('click', event => {
   if (journalTab) { openJournal(journalTab.dataset.journalTab); return; }
   const choice = event.target.closest('[data-modal-choice]');
   if (choice && state.choiceResolver) { const index = Number(choice.dataset.modalChoice); const options = state.pendingChoices || []; const selected = options[index]; modalClose(selected); return; }
+  if(choice&&state.online&&onlineView?.x?.pending?.seat===state.onlineSeat){const index=Number(choice.dataset.modalChoice);onlinePromptKey='';modalClose();onlineSend({a:'choice',index});return;}
   const action = event.target.closest('[data-modal-action]');
   if (action?.dataset.modalAction === 'restart') { modalClose(); startNewGame(); }
   if (action?.dataset.modalAction === 'back') { modalClose(); navigateBack(); }
@@ -642,4 +667,4 @@ newDeck();
 state.active = Math.floor(Math.random() * state.players.length);
 $('titlePlaque').src = state.advanced ? 'assets/title-advanced.webp' : 'assets/title-simple.webp';
 $('titlePlaque').alt = state.advanced ? 'زیرخاکی، حالت پیشرفته' : 'زیرخاکی، حالت ساده';
-if (state.advanced) chooseRings(); else beginGame();
+if(!onlineMode){if (state.advanced) chooseRings(); else beginGame();}
