@@ -16,6 +16,8 @@
 - `place-tiles.webp`: شیت ۱۶ برش مستقل خانه‌های ایرانی
 - `places/place-01.webp` تا `places/place-16.webp`: برش‌های مستقل مشترک موبایل و دسکتاپ
 - `place-assets.json`: نگاشت نام، نقش و مسیر برش‌های مستقل
+- `supporting-components.webp`: شیت صفحهٔ بازیکن، تقاضا، مسجد، پاداش و نشان‌های تکمیلی
+- `supporting-components.md`: فهرست و قواعد استفاده از اجزای تکمیلی
 - `board-mobile.webp`: ماکاپ زمین برای موبایل
 - `board-desktop.webp`: ماکاپ زمین برای دسکتاپ
 - `card-system.webp`: خانوادهٔ قاب‌ها و نمونهٔ کارت‌ها

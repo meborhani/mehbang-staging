@@ -19,3 +19,5 @@ Task 5: in_progress (integrated mockups and QA checklist created; pending user v
 Task 2 follow-up: complete (16-place Iranian mapping and crop sheet created; validation: role mapping reviewed against the official Istanbul rulebook)
 
 Task 2 final: complete (16 independent crops extracted and shared by mobile/desktop; validation: JSON asset manifest and 16 crop files checked)
+
+Task 3 follow-up: complete (supporting component reference sheet created; validation: player board, demand, mosque, bonus, encounter, dice and marker families visually inspected)
