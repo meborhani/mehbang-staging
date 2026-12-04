@@ -15,3 +15,5 @@ Task 3: complete (card system, mobile card sheet and copy reference created; val
 Task 4: complete (gems, tokens and copy reference created; validation: five gem silhouettes and token set visually inspected)
 
 Task 5: in_progress (integrated mockups and QA checklist created; pending user visual review before implementation)
+
+Task 2 follow-up: complete (16-place Iranian mapping and crop sheet created; validation: role mapping reviewed against the official Istanbul rulebook)
