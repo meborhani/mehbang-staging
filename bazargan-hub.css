@@ -1,0 +1,8 @@
+#bazarganOverlay { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; background:#050b14dd; padding:12px; }
+#bazarganOverlay[hidden] { display:none; }
+#bazarganOverlay iframe { width:min(1180px,100%); height:min(96vh,900px); border:2px solid #c9963e; border-radius:20px; background:#0a1424; box-shadow:0 20px 70px #000b; }
+#bazarganOverlay > button { position:fixed; top:16px; right:16px; width:42px; height:42px; border:1px solid #c9963e; border-radius:50%; color:#f1d28b; background:#12243a; font-size:26px; }
+.v3-bazargan-tile { position:relative; overflow:hidden; }
+.v3-bazargan-tile img { width:100%; height:100%; object-fit:cover; }
+.v3-bazargan-tile span { position:absolute; right:8px; bottom:8px; left:8px; display:flex; flex-direction:column; padding:5px 8px; border-radius:8px; color:#f2e3c0; background:#0a1424cc; text-align:right; }
+.v3-bazargan-tile small { color:#c9963e; direction:ltr; text-align:right; }

@@ -4,10 +4,14 @@
    app code is updated, so they must NOT be wiped on every deploy -- only
    the small CORE cache (app shell/html) is tied to VER and rotated. Bump
    ASSETS_VER by hand only if the image files themselves are replaced. */
-var VER='20261128-zir-khaki-critical-media-08',CORE='datis-core-'+VER,RUN='datis-run';
+var VER='20261204-bazargan-offline-14',CORE='datis-core-'+VER,RUN='datis-run';
 var ASSETS_VER='v3',ASSETS='datis-assets-'+ASSETS_VER;
-var ASSET_RE=/\/(assets|hub-assets|games\/zir-khaki\/design)\//;
-var FILES=['./','index.html','manifest.webmanifest','peerjs.min.js','mb-192.png','mb-512.png','mb-maskable.png','mb-apple.png'];
+var ASSET_RE=/\/(assets|hub-assets|games\/zir-khaki\/design|games\/bazargan)\//;
+var FILES=['./','index.html','manifest.webmanifest','peerjs.min.js','kahroba-power-save.js','mb-192.png','mb-512.png','mb-maskable.png','mb-apple.png',
+  'games/azul/index.html',
+  'games/hell-escape/index.html','games/hell-escape/app.js','games/hell-escape/engine.js','games/hell-escape/styles.css',
+  'games/zir-khaki/index.html','games/zir-khaki/app.js','games/zir-khaki/styles.css','games/zir-khaki/lobby.html','games/zir-khaki/lobby.css',
+  'bazargan-hub.js','bazargan-hub.css','games/bazargan/index.html','games/bazargan/app.js','games/bazargan/engine.js','games/bazargan/styles.css'];
 /* every image/static-media file the app can need, so we can quietly warm the
    ASSETS cache in the background after install instead of paying the (slow,
    first-connection) network cost only once the player opens a game. */
@@ -18,6 +22,17 @@ ASSET_FILES.push(
   "games/zir-khaki/assets/cards/astrolabe.webp","games/zir-khaki/assets/cards/pistol.webp","games/zir-khaki/assets/cards/dagger.webp","games/zir-khaki/assets/cards/carpet.webp","games/zir-khaki/assets/cards/snake.webp",
   "games/zir-khaki/assets/cards/horseshoe.webp","games/zir-khaki/assets/cards/coin.webp","games/zir-khaki/assets/cards/chest.webp","games/zir-khaki/assets/cards/map.webp","games/zir-khaki/assets/cards/key.webp",
   "games/zir-khaki/design/zirekhaki-mobile.webp","games/zir-khaki/design/zirekhaki-desktop.webp"
+);
+ASSET_FILES.push(
+  "hub-assets/bazargan.webp",
+  "games/bazargan/design/background-mobile.webp","games/bazargan/design/background-desktop.webp",
+  "games/bazargan/design/board-map.webp","games/bazargan/design/board-mobile.webp","games/bazargan/design/board-desktop.webp",
+  "games/bazargan/design/place-tiles.webp","games/bazargan/design/card-system.webp","games/bazargan/design/cards-mobile.webp",
+  "games/bazargan/design/gems-and-tokens.webp","games/bazargan/design/gems-mobile.webp","games/bazargan/design/supporting-components.webp",
+  "games/bazargan/design/places/place-01.webp","games/bazargan/design/places/place-02.webp","games/bazargan/design/places/place-03.webp","games/bazargan/design/places/place-04.webp",
+  "games/bazargan/design/places/place-05.webp","games/bazargan/design/places/place-06.webp","games/bazargan/design/places/place-07.webp","games/bazargan/design/places/place-08.webp",
+  "games/bazargan/design/places/place-09.webp","games/bazargan/design/places/place-10.webp","games/bazargan/design/places/place-11.webp","games/bazargan/design/places/place-12.webp",
+  "games/bazargan/design/places/place-13.webp","games/bazargan/design/places/place-14.webp","games/bazargan/design/places/place-15.webp","games/bazargan/design/places/place-16.webp"
 );
 var ZK_CRITICAL_ASSETS=[
   "games/zir-khaki/design/gameplay-background.webp",
