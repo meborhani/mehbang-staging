@@ -1,0 +1,28 @@
+{
+  "name": "بازرگان ایرانی",
+  "colors": {
+    "lapis": { "hex": "#12243A", "use": "پس‌زمینه و قاب‌های اصلی" },
+    "lapisDeep": { "hex": "#0A1424", "use": "کنتراست و سایه" },
+    "gold": { "hex": "#C9963E", "use": "حاشیه، تأکید و سکه" },
+    "goldLight": { "hex": "#F1D28B", "use": "متن روشن روی زمینهٔ تیره" },
+    "turquoise": { "hex": "#27A9A1", "use": "فیروزه و نشانه‌های ویژه" },
+    "brick": { "hex": "#A84D3A", "use": "آجر، زرشکی و وضعیت هشدار" },
+    "paper": { "hex": "#F2E3C0", "use": "کاغذ کارت و زمینهٔ متن" },
+    "ink": { "hex": "#2B211A", "use": "متن روی کارت روشن" },
+    "jade": { "hex": "#3C8B62", "use": "زمرد و کالاهای سبز" },
+    "ruby": { "hex": "#B93645", "use": "یاقوت و کالاهای قرمز" },
+    "saffron": { "hex": "#D79A2B", "use": "زعفران و کالاهای طلایی" },
+    "pearl": { "hex": "#D9D5C9", "use": "مروارید یا سنگ روشن" }
+  },
+  "accessibility": {
+    "colorOnlyIdentification": false,
+    "minimumTextContrast": "4.5:1",
+    "useShapeAndIcon": true
+  },
+  "referenceSizes": {
+    "mobileWidth": 360,
+    "wideMobileWidth": 430,
+    "cardAspectRatio": "5:7",
+    "gemMinTouchTarget": 44
+  }
+}
