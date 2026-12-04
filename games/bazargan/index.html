@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>بازرگان | مهبانگ گیم</title>
+  <link rel="preload" as="image" href="design/background-mobile.webp">
+  <link rel="preload" as="image" href="design/background-desktop.webp">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="setup" class="setup-screen">
+    <div class="setup-card">
+      <div class="brand-mark">✦</div>
+      <p class="eyebrow">مهبانگ گیم</p>
+      <h1>بازرگان</h1>
+      <p class="subtitle">بازار ایرانی، معامله و جواهر</p>
+      <div class="setup-block">
+        <h2>تعداد بازیکنان</h2>
+        <div id="player-count" class="segmented">
+          <button data-count="2" class="selected">۲</button><button data-count="3">۳</button><button data-count="4">۴</button><button data-count="5">۵</button>
+        </div>
+      </div>
+      <button id="start-game" class="primary-button">شروع بازی آفلاین</button>
+      <p class="hint">یک بازرگان واقعی؛ بقیه با هوش مصنوعی بازی می‌کنند.</p>
+    </div>
+  </main>
+
+  <main id="game" class="game-screen" hidden>
+    <header class="topbar">
+      <button id="back-to-setup" class="icon-button" aria-label="بازگشت">←</button>
+      <div><p class="eyebrow">بازار ایرانی</p><h1>بازرگان</h1></div>
+      <div class="turn-pill">نوبت <b id="turn-label">تو</b></div>
+    </header>
+
+    <section class="board-wrap">
+      <div id="board" class="board-grid" aria-label="زمین بازی بازرگان"></div>
+    </section>
+
+    <section class="player-dock">
+      <div class="player-summary">
+        <div class="player-avatar">☾</div>
+        <div><strong id="player-name">تو</strong><small id="player-status">حرکتت را انتخاب کن</small></div>
+      </div>
+      <div class="resource-row" id="resource-row"></div>
+      <div class="jewel-row" id="jewel-row"></div>
+      <div class="action-row">
+        <button id="warehouse-action" class="action-button">برداشت کالا</button>
+        <button id="ruby-action" class="action-button">خرید جواهر</button>
+        <button id="end-turn" class="action-button primary-action">پایان نوبت</button>
+      </div>
+    </section>
+
+    <aside id="log" class="game-log" aria-live="polite"></aside>
+    <div id="notice" class="notice" hidden></div>
+  </main>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
