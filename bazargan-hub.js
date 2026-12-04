@@ -18,7 +18,7 @@
     tile.className = 'v3-g v3-bazargan-tile';
     tile.dataset.bazargan = '1';
     tile.setAttribute('aria-label', 'بازرگان');
-    tile.innerHTML = '<img src="hub-assets/bazargan.webp" alt="بازرگان" draggable="false"><span><strong>بازرگان</strong><small>Bazargan</small></span>';
+    tile.innerHTML = '<img class="bazargan-art" src="hub-assets/bazargan.webp" alt="" draggable="false"><span class="bazargan-meta"><img class="bazargan-mark" src="hub-assets/bazargan-mark.svg" alt=""><strong>بازرگان</strong><small>BAZARGAN</small></span>';
     grid.appendChild(tile);
   };
   document.addEventListener('click', event => { if (event.target.closest('[data-bazargan]')) { event.preventDefault(); open(); } });

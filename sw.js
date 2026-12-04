@@ -25,6 +25,7 @@ ASSET_FILES.push(
 );
 ASSET_FILES.push(
   "hub-assets/bazargan.webp",
+  "hub-assets/bazargan-mark.svg",
   "games/bazargan/design/background-mobile.webp","games/bazargan/design/background-desktop.webp",
   "games/bazargan/design/board-map.webp","games/bazargan/design/board-mobile.webp","games/bazargan/design/board-desktop.webp",
   "games/bazargan/design/place-tiles.webp","games/bazargan/design/card-system.webp","games/bazargan/design/cards-mobile.webp",
