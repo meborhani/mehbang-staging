@@ -21,11 +21,18 @@
     const names = ['تو', ...Array.from({ length: playerCount - 1 }, (_, index) => `رایانه ${fa(index + 1)}`)];
     game = E.createGame(playerCount, names);
     $('#setup').hidden = true;
+    $('#setup').style.display = 'none';
     $('#game').hidden = false;
+    $('#game').style.display = 'block';
     render();
   });
 
-  $('#back-to-setup').addEventListener('click', () => { $('#game').hidden = true; $('#setup').hidden = false; });
+  $('#back-to-setup').addEventListener('click', () => {
+    $('#game').hidden = true;
+    $('#game').style.display = 'none';
+    $('#setup').hidden = false;
+    $('#setup').style.display = 'grid';
+  });
   $('#warehouse-action').addEventListener('click', () => { if (E.takeWarehouse(game, 0)) { notify('کالاهای انبار به گاری اضافه شد.'); render(); } });
   $('#ruby-action').addEventListener('click', () => { if (E.buyRuby(game, 0)) { notify('جواهر با موفقیت خریداری شد.'); render(); } else notify('برای خرید جواهر به خانهٔ خزانه یا جواهرفروشی و کالای کافی نیاز داری.'); });
   $('#end-turn').addEventListener('click', () => { if (!E.advanceTurn(game)) return; render(); runAiTurns(); });
