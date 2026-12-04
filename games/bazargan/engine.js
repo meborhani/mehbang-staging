@@ -38,6 +38,7 @@ function createPlayer(name, index) {
     bonusCards: [],
     mosqueTiles: [],
     familyPlace: 12,
+    hasMoved: false,
     actionDone: false
   };
 }
@@ -73,7 +74,7 @@ function placeById(game, id) {
 function move(game, playerIndex, targetId) {
   if (!game || game.phase !== 'playing' || game.turn !== playerIndex) return false;
   const player = playerAt(game, playerIndex);
-  if (player.actionDone) return false;
+  if (player.hasMoved || player.actionDone) return false;
   const from = placeById(game, player.place);
   const target = placeById(game, targetId);
   const straight = from && target && (from.row === target.row || from.col === target.col);
@@ -85,9 +86,10 @@ function move(game, playerIndex, targetId) {
   } else {
     if (player.assistantsInStack <= 0) return false;
     player.assistantsInStack -= 1;
-    player.assistantPlaces.push(target.id);
+    player.assistantPlaces.push(from.id);
   }
   player.place = target.id;
+  player.hasMoved = true;
   game.log.push(`${player.name} به ${target.name} رفت.`);
   return true;
 }
@@ -98,7 +100,9 @@ function takeWarehouse(game, playerIndex) {
   if (player.actionDone) return false;
   const goodsIndex = { 2: 1, 3: 0, 4: 2 }[player.place];
   if (goodsIndex === undefined) return false;
-  player.goods[goodsIndex] = player.capacity;
+  const availableCapacity = player.capacity - player.goods.reduce((sum, amount) => sum + amount, 0);
+  if (availableCapacity <= 0) return false;
+  player.goods[goodsIndex] += availableCapacity;
   player.actionDone = true;
   game.log.push(`${player.name} از انبار کالا برداشت.`);
   return true;
@@ -138,6 +142,7 @@ function chooseAiAction(game, playerIndex) {
 function advanceTurn(game) {
   if (!game || game.phase !== 'playing') return false;
   game.turn = (game.turn + 1) % game.players.length;
+  game.players[game.turn].hasMoved = false;
   game.players[game.turn].actionDone = false;
   if (game.turn === 0) game.round += 1;
   return true;

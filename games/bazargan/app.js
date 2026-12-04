@@ -42,7 +42,7 @@
     $('#player-status').textContent = game.phase === 'finished' ? `برنده: ${game.players[game.winner].name}` : game.turn === 0 ? 'حرکت یا عمل خودت را انتخاب کن' : 'رایانه در حال بازی است';
     $('#board').innerHTML = placeAssets.map(asset => {
       const place = game.places[asset.id - 1];
-      const legal = game.turn === 0 && legalTargets(human).includes(asset.id) && !human.actionDone;
+      const legal = game.turn === 0 && legalTargets(human).includes(asset.id) && !human.hasMoved && !human.actionDone;
       const current = human.place === asset.id;
       const pawns = game.players.filter(p => p.place === asset.id).map(p => `<span class="pawn ${p.id ? 'ai' : ''}">${p.id ? 'ر' : 'ت'}</span>`).join('');
       return `<button class="place-tile ${legal ? 'legal' : ''} ${current ? 'current' : ''}" data-place="${asset.id}" aria-label="${asset.name}"><img src="${asset.asset}" alt="${asset.name}"><span class="place-number">${fa(asset.id)}</span><span class="place-label">${asset.name}</span>${pawns}</button>`;

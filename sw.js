@@ -75,17 +75,18 @@ self.addEventListener('fetch',function(e){
   if(r.method!=='GET')return;
   var u=new URL(r.url);
   if(u.origin===location.origin){
-    if(r.mode==='navigate' && /\/games\/azul\/(?:index\.html)?$/.test(u.pathname)){
-      var azulPage=new URL('games/azul/index.html',self.registration.scope).href;
+    if(r.mode==='navigate' && /\/games\/(azul|bazargan)\/(?:index\.html)?$/.test(u.pathname)){
+      var gameName=/\/games\/(azul|bazargan)\//.exec(u.pathname)[1];
+      var gamePage=new URL('games/'+gameName+'/index.html',self.registration.scope).href;
       e.respondWith(caches.open(CORE).then(function(c){
         return fetch(r,{cache:'no-store'}).then(function(res){
           if(res.ok){
             var copy=res.clone();
-            return c.put(azulPage,copy).catch(function(){}).then(function(){return res;});
+            return c.put(gamePage,copy).catch(function(){}).then(function(){return res;});
           }
           return res;
         }).catch(function(){
-          return c.match(azulPage).then(function(saved){return saved||Response.error();});
+          return c.match(gamePage).then(function(saved){return saved||Response.error();});
         });
       }));
       return;
