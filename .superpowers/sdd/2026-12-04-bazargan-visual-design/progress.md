@@ -5,3 +5,13 @@ Ruling: طراحی در این مرحله فقط بستهٔ مرجع بصری ا
 Pre-flight: Task 1 produces the palette and naming contract consumed by Tasks 2–5; no interface conflict found.
 
 Task 1: complete (files created; validation: JSON parse and required output paths checked)
+
+Task 2: complete (mobile and desktop background plates plus layout references created; validation: background and board assets visually inspected)
+
+Ruling: ماکاپ‌های یکپارچه و شیت‌های قبلی فقط به‌عنوان رفرنس می‌مانند — چون مدل اجرایی باید مثل زیرخاکی لایه‌ای باشد، متن/عدد داخل تصویر قفل نمی‌شود و در پیاده‌سازی با HTML/CSS جایگزین خواهد شد.
+
+Task 3: complete (card system, mobile card sheet and copy reference created; validation: card frames and text areas visually inspected)
+
+Task 4: complete (gems, tokens and copy reference created; validation: five gem silhouettes and token set visually inspected)
+
+Task 5: in_progress (integrated mockups and QA checklist created; pending user visual review before implementation)
