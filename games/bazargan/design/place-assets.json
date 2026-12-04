@@ -1,0 +1,23 @@
+{
+  "sourceSheet": "place-tiles.webp",
+  "cropSize": { "width": 300, "height": 300 },
+  "mobileAndDesktopUseSameCrops": true,
+  "places": [
+    { "id": 1, "name": "گاری‌ساز", "asset": "places/place-01.webp", "role": "افزایش ظرفیت گاری" },
+    { "id": 2, "name": "انبار ابریشم", "asset": "places/place-02.webp", "role": "انبار کالای پارچه" },
+    { "id": 3, "name": "انبار ادویه", "asset": "places/place-03.webp", "role": "انبار کالای ادویه" },
+    { "id": 4, "name": "انبار خشکبار", "asset": "places/place-04.webp", "role": "انبار کالای میوه" },
+    { "id": 5, "name": "چاپارخانه", "asset": "places/place-05.webp", "role": "دریافت منابع متغیر" },
+    { "id": 6, "name": "کاروانسرا", "asset": "places/place-06.webp", "role": "دریافت یا تعویض کارت پاداش" },
+    { "id": 7, "name": "آب‌انبار بازار", "asset": "places/place-07.webp", "role": "جمع‌کردن شاگردها" },
+    { "id": 8, "name": "بازار زیرزمینی", "asset": "places/place-08.webp", "role": "دریافت کالای ویژه با تاس" },
+    { "id": 9, "name": "قهوه‌خانه", "asset": "places/place-09.webp", "role": "شرط‌بندی سکه" },
+    { "id": 10, "name": "بازارچه", "asset": "places/place-10.webp", "role": "بازار کوچک" },
+    { "id": 11, "name": "بازار بزرگ", "asset": "places/place-11.webp", "role": "بازار بزرگ" },
+    { "id": 12, "name": "داروغه‌خانه", "asset": "places/place-12.webp", "role": "جابه‌جایی عضو خانواده" },
+    { "id": 13, "name": "خزانهٔ شاهی", "asset": "places/place-13.webp", "role": "گرفتن جواهر با تحویل کالا" },
+    { "id": 14, "name": "مسجد بازار", "asset": "places/place-14.webp", "role": "توانایی ویژهٔ اول" },
+    { "id": 15, "name": "مسجد جامع", "asset": "places/place-15.webp", "role": "توانایی ویژهٔ دوم" },
+    { "id": 16, "name": "جواهرفروشی", "asset": "places/place-16.webp", "role": "خرید جواهر با سکه" }
+  ]
+}

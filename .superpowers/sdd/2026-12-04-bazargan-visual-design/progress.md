@@ -17,3 +17,5 @@ Task 4: complete (gems, tokens and copy reference created; validation: five gem 
 Task 5: in_progress (integrated mockups and QA checklist created; pending user visual review before implementation)
 
 Task 2 follow-up: complete (16-place Iranian mapping and crop sheet created; validation: role mapping reviewed against the official Istanbul rulebook)
+
+Task 2 final: complete (16 independent crops extracted and shared by mobile/desktop; validation: JSON asset manifest and 16 crop files checked)

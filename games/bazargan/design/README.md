@@ -14,6 +14,8 @@
 - `background-desktop.webp`: پس‌زمینهٔ ثابت عریض دسکتاپ
 - `board-map.webp`: شیت نقش‌ها و نگاشت مکان‌ها
 - `place-tiles.webp`: شیت ۱۶ برش مستقل خانه‌های ایرانی
+- `places/place-01.webp` تا `places/place-16.webp`: برش‌های مستقل مشترک موبایل و دسکتاپ
+- `place-assets.json`: نگاشت نام، نقش و مسیر برش‌های مستقل
 - `board-mobile.webp`: ماکاپ زمین برای موبایل
 - `board-desktop.webp`: ماکاپ زمین برای دسکتاپ
 - `card-system.webp`: خانوادهٔ قاب‌ها و نمونهٔ کارت‌ها
